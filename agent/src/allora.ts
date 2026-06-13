@@ -57,9 +57,15 @@ export async function fetchAlloraInference(topicId: number): Promise<AlloraInfer
     confidence?: number;
   };
 
-  // Support both v1 and v2 Allora response shapes
-  const inferenceId =
-    data.data?.inference_id ?? data.inference_id ?? `allora-topic-${topicId}-${Date.now()}`;
+  // Support both v1 and v2 Allora response shapes. Never fabricate an inference
+  // id: if the API returns no id, throw so the caller records a zero id rather
+  // than a non-resolvable timestamp masquerading as a verifiable inference.
+  const inferenceId = data.data?.inference_id ?? data.inference_id;
+  if (!inferenceId) {
+    throw new Error(
+      `[Allora] Response for topicId=${topicId} contained no inference_id; refusing to fabricate one.`
+    );
+  }
   const value =
     data.data?.inferer_values?.[0]?.value ?? data.value ?? "0";
   const confidence =

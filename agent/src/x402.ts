@@ -16,28 +16,36 @@
  */
 
 import {
-  keccak256,
-  encodeAbiParameters,
-  toBytes,
   type WalletClient,
   type Account,
 } from "viem";
-import { walletClient, agentAccount } from "./client.js";
+import { walletClient, agentAccount, publicClient } from "./client.js";
 import { mantleSepolia } from "./config.js";
 
-// ─── EIP-3009 constants ───────────────────────────────────────────────────────
+// ─── Minimal EIP-712 token metadata ABI (for EIP-3009 domain) ──────────────────
 
-const EIP3009_TYPEHASH = keccak256(
-  toBytes(
-    "TransferWithAuthorization(address from,address to,uint256 value,uint256 validAfter,uint256 validBefore,bytes32 nonce)"
-  )
-);
+const TOKEN_META_ABI = [
+  { type: "function", name: "name", stateMutability: "view", inputs: [], outputs: [{ type: "string" }] },
+  { type: "function", name: "version", stateMutability: "view", inputs: [], outputs: [{ type: "string" }] },
+] as const;
 
-const DOMAIN_TYPEHASH = keccak256(
-  toBytes(
-    "EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)"
-  )
-);
+// ─── EIP-3009 typed-data definition ───────────────────────────────────────────
+
+/**
+ * EIP-3009 TransferWithAuthorization typed-data struct. Signed via signTypedData
+ * so the signature is over the raw EIP-712 digest the token's verifier recovers
+ * against (no EIP-191 personal_sign prefix, no abi.encode padding bugs).
+ */
+const EIP3009_TYPES = {
+  TransferWithAuthorization: [
+    { name: "from", type: "address" },
+    { name: "to", type: "address" },
+    { name: "value", type: "uint256" },
+    { name: "validAfter", type: "uint256" },
+    { name: "validBefore", type: "uint256" },
+    { name: "nonce", type: "bytes32" },
+  ],
+} as const;
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -49,6 +57,9 @@ export interface X402Challenge {
   tokenAddress: string;
   payTo: string;
   nonce?: string;
+  /** Optional EIP-712 domain overrides for the token (read on-chain when absent). */
+  tokenName?: string;
+  tokenVersion?: string;
 }
 
 export interface X402PaymentPayload {
@@ -153,51 +164,34 @@ async function buildEip3009Payment(
   const value = BigInt(challenge.maxAmountRequired);
   const tokenAddress = challenge.tokenAddress as `0x${string}`;
 
-  // Build the EIP-712 domain for the token (EIP-3009 lives in the token contract)
-  const domainSeparator = keccak256(
-    encodeAbiParameters(
-      [
-        { type: "bytes32" },
-        { type: "bytes32" },
-        { type: "bytes32" },
-        { type: "uint256" },
-        { type: "address" },
-      ],
-      [
-        DOMAIN_TYPEHASH,
-        keccak256(toBytes("USD Coin")), // USDC token name; adjust for MNT if paying in native
-        keccak256(toBytes("2")),
-        BigInt(mantleSepolia.id),
-        tokenAddress,
-      ]
-    )
+  // Resolve the token's EIP-712 domain. EIP-3009 lives in the token contract, so
+  // the domain name/version MUST match that specific token (hardcoding "USD Coin"
+  // produces a wrong domain separator for any non-USDC token and the transfer reverts).
+  // Prefer challenge-supplied overrides, then read name()/version() on-chain.
+  const { tokenName, tokenVersion } = await resolveTokenDomain(
+    tokenAddress,
+    challenge.tokenName,
+    challenge.tokenVersion
   );
 
-  const structHash = keccak256(
-    encodeAbiParameters(
-      [
-        { type: "bytes32" },
-        { type: "address" },
-        { type: "address" },
-        { type: "uint256" },
-        { type: "uint256" },
-        { type: "uint256" },
-        { type: "bytes32" },
-      ],
-      [EIP3009_TYPEHASH, from, to, value, validAfter, validBefore, nonce as `0x${string}`]
-    )
-  );
-
-  const digest = keccak256(
-    encodeAbiParameters(
-      [{ type: "bytes2" }, { type: "bytes32" }, { type: "bytes32" }],
-      ["0x1901", domainSeparator, structHash]
-    )
-  );
-
-  const signature = await wc.signMessage({
+  const signature = await wc.signTypedData({
     account: wc.account as Account,
-    message: { raw: digest },
+    domain: {
+      name: tokenName,
+      version: tokenVersion,
+      chainId: BigInt(mantleSepolia.id),
+      verifyingContract: tokenAddress,
+    },
+    types: EIP3009_TYPES,
+    primaryType: "TransferWithAuthorization",
+    message: {
+      from,
+      to,
+      value,
+      validAfter,
+      validBefore,
+      nonce: nonce as `0x${string}`,
+    },
   });
 
   return {
@@ -213,4 +207,41 @@ async function buildEip3009Payment(
       signature,
     },
   };
+}
+
+/**
+ * Resolve the token's EIP-712 domain (name, version). Uses challenge overrides
+ * first, then reads name()/version() from the token contract. version() is
+ * optional on many tokens, so it defaults to "1" when the call reverts.
+ */
+async function resolveTokenDomain(
+  tokenAddress: `0x${string}`,
+  nameOverride?: string,
+  versionOverride?: string
+): Promise<{ tokenName: string; tokenVersion: string }> {
+  let tokenName = nameOverride;
+  let tokenVersion = versionOverride;
+
+  if (tokenName === undefined) {
+    tokenName = (await publicClient.readContract({
+      address: tokenAddress,
+      abi: TOKEN_META_ABI,
+      functionName: "name",
+    })) as string;
+  }
+
+  if (tokenVersion === undefined) {
+    try {
+      tokenVersion = (await publicClient.readContract({
+        address: tokenAddress,
+        abi: TOKEN_META_ABI,
+        functionName: "version",
+      })) as string;
+    } catch {
+      // version() is not part of ERC-20 and is absent on many tokens; default to "1".
+      tokenVersion = "1";
+    }
+  }
+
+  return { tokenName, tokenVersion };
 }

@@ -1,0 +1,39 @@
+The Proving Ground includes patterns and concepts from the following open-source projects:
+
+1. anet (murrlincoln/anet)
+   - License: MIT (verified)
+   - Reused patterns:
+     - Identity and reputation registry ABIs (register, setAgentWallet, giveFeedback, getSummary)
+     - Budget manager for reputation-gated spend limits
+     - x402 client for EIP-3009 payments
+     - XMTP messaging patterns
+   - Attribution: See THIRD_PARTY.md
+
+2. ERC-8004 Contracts (erc-8004/erc-8004-contracts)
+   - License: MIT (official standard)
+   - Reused:
+     - IdentityRegistryUpgradeable, ReputationRegistryUpgradeable, ValidationRegistryUpgradeable
+     - Vanity deployment flow via SAFE Singleton Factory and CREATE2
+     - custom-chains.ts pattern for multi-chain support
+   - Attribution: Canonical ERC-8004 bytecode self-deployed to Mantle per specification
+
+3. agent0-ts (agent0lab/agent0-ts)
+   - License: MIT (verified)
+   - Reused patterns:
+     - x402 v1/v2 payload builder (CAIP-2 network format)
+     - Feedback manager patterns
+   - Attribution: Reference implementation for x402 on Mantle Sepolia
+
+4. create-8004-agent (Eversmile12/create-8004-agent)
+   - License: MIT (verified)
+   - Reused patterns:
+     - Multi-chain config structure
+     - ERC-8004 agent scaffolder patterns
+   - Attribution: Reference for agent initialization and chain config
+
+5. Byreal Skills CLI (byreal-ai/byreal-agent-skills)
+   - Official Track 6 mandated tool
+   - Reused: Skill discovery and catalog patterns; command-line interface model
+   - Contribution: Mantle plugin for DEX trading (new, contributed upstream)
+
+All reuse carries proper attribution in code comments. Proprietary or unresolvable concepts (e.g., Vector) are reimplemented from first principles with clean, original code.

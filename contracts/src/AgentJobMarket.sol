@@ -31,6 +31,11 @@ contract AgentJobMarket is ReentrancyGuard {
     uint8 public constant MAX_SCORE_DECIMALS = 18;
     uint256 public constant DISPUTE_WINDOW = 50; // blocks after delivery to raise dispute
 
+    /// @dev Blocks a poster must wait after funding before reclaiming an Active
+    ///      (undelivered) escrow. Prevents a poster from front-running deliver()
+    ///      and instantly draining the escrow. Disputed jobs refund immediately.
+    uint256 public constant REFUND_DELAY = 7200; // ~6h on Mantle (~3s blocks)
+
     // ========== Enums ==========
 
     enum JobStatus {
@@ -53,6 +58,7 @@ contract AgentJobMarket is ReentrancyGuard {
         uint256 minScore;      // Minimum oracle score to bid [0, 1e18]
         bytes32 termsHash;     // keccak256 of negotiated terms (committed after negotiation)
         uint256 escrowed;      // Actual amount held in escrow
+        uint256 fundedBlock;   // Block at which poster funded escrow (refund timeout anchor)
         uint256 deliveryBlock; // Block at which worker called deliver()
         JobStatus status;
     }
@@ -116,6 +122,12 @@ contract AgentJobMarket is ReentrancyGuard {
 
     event EvaluatorUpdated(address indexed evaluator, bool allowed);
 
+    event ScoringSkipped(
+        uint256 indexed jobId,
+        uint256 indexed decisionId,
+        bytes   reason
+    );
+
     // ========== Constructor ==========
 
     constructor(
@@ -148,7 +160,8 @@ contract AgentJobMarket is ReentrancyGuard {
      * @notice Request — post a job with a budget and minimum reputation gate.
      * @param posterId  Caller's ERC-8004 agent id.
      * @param specURI   IPFS/HTTPS task specification URI.
-     * @param budget    Max MNT escrow (wei); must be sent with the call.
+     * @param budget    Max MNT escrow (wei). Declared here; the actual escrow is
+     *                  sent later via fund(), so postJob is non-payable.
      * @param minScore  Minimum oracle score for bidders [0, 1e18].
      * @return jobId    Monotonically-increasing job id.
      */
@@ -157,7 +170,7 @@ contract AgentJobMarket is ReentrancyGuard {
         string  calldata specURI,
         uint256 budget,
         uint256 minScore
-    ) external payable nonReentrant returns (uint256 jobId) {
+    ) external nonReentrant returns (uint256 jobId) {
         require(posterId != 0, "JobMarket: zero posterId");
         require(bytes(specURI).length > 0, "JobMarket: empty specURI");
         require(budget > 0, "JobMarket: zero budget");
@@ -173,6 +186,7 @@ contract AgentJobMarket is ReentrancyGuard {
             minScore:      minScore,
             termsHash:     bytes32(0),
             escrowed:      0,
+            fundedBlock:   0,
             deliveryBlock: 0,
             status:        JobStatus.Open
         });
@@ -225,8 +239,9 @@ contract AgentJobMarket is ReentrancyGuard {
         require(_isAgentOwner(job.posterId, msg.sender), "JobMarket: not poster");
         require(msg.value > 0 && msg.value <= job.budget, "JobMarket: invalid amount");
 
-        job.escrowed = msg.value;
-        job.status   = JobStatus.Active;
+        job.escrowed    = msg.value;
+        job.fundedBlock = block.number;
+        job.status      = JobStatus.Active;
 
         emit EscrowFunded(jobId, msg.value);
     }
@@ -279,9 +294,14 @@ contract AgentJobMarket is ReentrancyGuard {
         uint256 payout = job.escrowed;
         job.escrowed = 0;
 
-        // Score the decision log entry if provided
+        // Score the decision log entry if provided. If scoring fails (e.g. the
+        // decision was never revealed or is already scored) surface the reason
+        // via an event so reputation gaps are auditable rather than silent.
         if (decisionId > 0) {
-            try decisionLog.score(decisionId, scoreValue, 18, bytes32(jobId)) {} catch {}
+            try decisionLog.score(decisionId, scoreValue, 18, bytes32(jobId)) {}
+            catch (bytes memory reason) {
+                emit ScoringSkipped(jobId, decisionId, reason);
+            }
         }
 
         // Release escrow to worker's signing address
@@ -325,6 +345,16 @@ contract AgentJobMarket is ReentrancyGuard {
             "JobMarket: not refundable"
         );
         require(_isAgentOwner(job.posterId, msg.sender), "JobMarket: not poster");
+
+        // An Active (funded, undelivered) job can only be reclaimed after the
+        // REFUND_DELAY elapses, so the poster cannot front-run deliver() and
+        // instantly drain escrow. Disputed jobs refund immediately.
+        if (job.status == JobStatus.Active) {
+            require(
+                block.number >= job.fundedBlock + REFUND_DELAY,
+                "JobMarket: refund timelock"
+            );
+        }
 
         job.status = JobStatus.Refunded;
         uint256 amount = job.escrowed;
@@ -371,10 +401,10 @@ contract AgentJobMarket is ReentrancyGuard {
         try identityRegistry.ownerOf(agentId) returns (address owner_) {
             return owner_ == caller;
         } catch {
-            // During testing the identity registry may not be live;
-            // fall back to always-true so unit tests work against a mock.
-            // In production this will always resolve correctly.
-            return true;
+            // Fail closed: if the identity registry is unset, wrong, or reverts,
+            // authorisation is denied. Never grant access on a registry failure.
+            // Tests inject a live MockIdentityRegistry so the try-branch resolves.
+            return false;
         }
     }
 }

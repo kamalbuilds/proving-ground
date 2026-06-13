@@ -189,6 +189,11 @@ contract PolicyFirewall {
             uint256 decisionId
         )
     {
+        // Caller auth: only the agent's owner may run a firewall check that
+        // mutates that agent's session-spend state. Prevents an attacker from
+        // griefing a victim's sessionSpent or committing decisions under any agentId.
+        require(_isAgentOwner(agentId, msg.sender), "Firewall: not agent owner");
+
         // Log this firewall evaluation as a decision (agentId must exist)
         if (commitHash != bytes32(0)) {
             decisionId = decisionLog.commit(agentId, commitHash, mandateId);
@@ -295,7 +300,9 @@ contract PolicyFirewall {
         try identityRegistry.ownerOf(agentId) returns (address o) {
             return o == caller;
         } catch {
-            return true; // permissive fallback for tests without live registry
+            // Fail closed: deny when the identity registry is unavailable or reverts.
+            // Tests inject a live MockIdentityRegistry so the try-branch resolves.
+            return false;
         }
     }
 }

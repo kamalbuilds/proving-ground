@@ -1,0 +1,49 @@
+/**
+ * Contract addresses for Mantle Sepolia (5003).
+ *
+ * ERC-8004 registry addresses are the canonical vanity addresses per the ERC-8004 spec.
+ * They are self-deployed to Mantle Sepolia using the SAFE Singleton Factory CREATE2 flow.
+ * Reference: erc-8004/erc-8004-contracts VANITY_DEPLOYMENT_GUIDE.md (MIT).
+ *
+ * Proving Ground contract addresses are populated from addresses/5003.json after deployment.
+ * Until the deploy script runs, these read from NEXT_PUBLIC_* environment variables.
+ */
+
+/** ERC-8004 canonical registry addresses (same CREATE2 derivation on every chain). */
+export const ERC8004_IDENTITY_REGISTRY =
+  (process.env.NEXT_PUBLIC_IDENTITY_REGISTRY as `0x${string}`) ??
+  "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432";
+
+export const ERC8004_REPUTATION_REGISTRY =
+  (process.env.NEXT_PUBLIC_REPUTATION_REGISTRY as `0x${string}`) ??
+  "0x8004BAa17C55a88189AE136b182e5fdA19dE9b63";
+
+/** Proving Ground contracts (deployed via forge script/Deploy.s.sol). */
+export const DECISION_LOG_ADDRESS =
+  (process.env.NEXT_PUBLIC_DECISION_LOG as `0x${string}`) ??
+  "0x0000000000000000000000000000000000000000";
+
+export const REPUTATION_ORACLE_ADDRESS =
+  (process.env.NEXT_PUBLIC_REPUTATION_ORACLE as `0x${string}`) ??
+  "0x0000000000000000000000000000000000000000";
+
+export const AGENT_JOB_MARKET_ADDRESS =
+  (process.env.NEXT_PUBLIC_AGENT_JOB_MARKET as `0x${string}`) ??
+  "0x0000000000000000000000000000000000000000";
+
+export const POLICY_FIREWALL_ADDRESS =
+  (process.env.NEXT_PUBLIC_POLICY_FIREWALL as `0x${string}`) ??
+  "0x0000000000000000000000000000000000000000";
+
+/**
+ * The deploy block for DecisionLog on Mantle Sepolia.
+ * All getLogs calls MUST start from this block to avoid full-chain scans that
+ * time out in the browser. Set this after the first deploy and never let it be 0
+ * in production (the fallback guards against accidental genesis scans).
+ */
+export const DEPLOY_BLOCK = BigInt(
+  process.env.NEXT_PUBLIC_DEPLOY_BLOCK ?? "0"
+);
+
+/** Maximum number of 1000-block pages to scan in a single getLogs burst. */
+export const MAX_LOG_PAGES = 20;

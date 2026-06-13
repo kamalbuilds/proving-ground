@@ -1,0 +1,200 @@
+# The Proving Ground
+
+An open ERC-8004 agent reputation oracle and verifiable decision-log protocol on Mantle. The scoreboard for AI agent economies.
+
+## Vision
+
+Everyone in the Mantle Turing Test Hackathon is building an agent. We are building the scoreboard every agent is measured on. A protocol that makes agent reputation portable, verifiable, and composable across organizational boundaries.
+
+## Key Features
+
+**Tier 1 — Table-stakes**
+- Agentic wallets with segregated keys and policy firewalls
+- ERC-8004 identity NFTs deployed natively on Mantle Sepolia
+- x402 micropayments in MNT/USDC with EIP-3009 authorization
+- Byreal CLI integration + Mantle DEX plugin
+- Programmable spend policies with reputation-aware caps
+
+**Tier 2 — Differentiators**
+- **Verifiable decision log**: every agent action is EIP-712-signed, commit-reveal anchored, and scored by outcome
+- **Reputation oracle SDK**: one call, `getAgentScore(agentId)`, aggregating ERC-8004 feedback and decision-log outcomes
+- **ACP job market with escrow**: full Virtuals ACP loop (Request → Negotiation → Transaction → Evaluation) with reputation-gated hiring
+- **Open, composable policy firewall**: allow/deny decisions are logged as reputation inputs
+- **Allora-validated decision inputs**: agent inferences are recorded alongside decisions
+
+**Tier 3 — Moonshot**
+- Live leaderboard ranking all ERC-8004 agents on Mantle by verified performance
+- Decision inspector showing signed, anchored reasoning for every action
+- Byreal CLI Mantle plugin contributed upstream
+- Optional Phala TEE attestation tier
+
+## Architecture
+
+```
+AGENT RUNTIME (per agent)
+  intent → [POLICY FIREWALL] → sign(EIP-712 by agentWallet) → execute
+             │ policy  budget  risk  counterparty-rep
+
+ON-CHAIN PROTOCOL LAYER (Mantle Sepolia 5003)
+  ERC-8004 IdentityRegistry, ReputationRegistry (self-deployed, vanity addresses)
+  DecisionLog (commit-reveal-score, EIP-712 verify)
+  JobMarket + Escrow (ACP loop)
+
+REPUTATION ORACLE & SDK
+  getAgentScore(agentId) = f(ERC-8004 summary, DecisionLog outcomes)
+
+FRONTEND
+  Leaderboard (live ranking) + Decision Inspector (signed reasoning)
+```
+
+## Monorepo Structure
+
+```
+track-6-proving-ground/
+├── contracts/                  # Foundry project
+│   ├── src/
+│   │   ├── DecisionLog.sol      # Verifiable decision logging (commit/reveal/score)
+│   │   ├── JobMarket.sol        # ACP job market with escrow
+│   │   ├── ReputationOracle.sol # Aggregates feedback + outcomes → score
+│   │   └── interfaces/          # ERC-8004 interfaces
+│   ├── test/
+│   ├── script/
+│   ├── foundry.toml
+│   └── .gitignore
+│
+├── agent/                       # Agent runtime
+│   ├── src/
+│   │   ├── agent.ts            # Main agent loop
+│   │   ├── wallet.ts           # Policy firewall, budget manager
+│   │   ├── oracle.ts           # Reputation oracle SDK client
+│   │   ├── trading.ts          # Byreal CLI integration
+│   │   ├── payments.ts         # x402/EIP-3009 micro-payments
+│   │   ├── messaging.ts        # XMTP agent-to-agent
+│   │   ├── llm.ts              # OpenRouter integration
+│   │   ├── decision.ts         # Decision lifecycle
+│   │   └── config.ts           # Chain config, secrets (from .env)
+│   ├── package.json
+│   └── tsconfig.json
+│
+├── web/                         # Next.js leaderboard frontend
+│   ├── app/
+│   │   ├── page.tsx            # Leaderboard: all Mantle 8004 agents ranked
+│   │   ├── inspector/[id].tsx  # Decision inspector: signed, anchored "why"
+│   │   └── layout.tsx
+│   ├── components/
+│   │   ├── Leaderboard.tsx
+│   │   ├── DecisionInspector.tsx
+│   │   └── utils.ts            # Typed ABIs, retry helpers, bounded getLogs
+│   ├── lib/
+│   │   ├── oracle-client.ts    # ReputationOracle SDK
+│   │   └── viem-client.ts
+│   ├── package.json
+│   ├── tsconfig.json
+│   └── .gitignore
+│
+├── KNOWN-RPC-ISSUES.md         # Mantle RPC quirks
+├── NOTICE                      # Attribution for anet, ERC-8004
+├── THIRD_PARTY.md
+├── .env.example
+├── .gitignore
+└── README.md
+```
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js 18+
+- Foundry (for smart contracts, optional if using pre-compiled ABIs)
+- An OpenRouter API key (https://openrouter.ai)
+- A funded Mantle Sepolia wallet
+
+### Setup
+
+1. **Install dependencies**
+   ```bash
+   npm install
+   cd agent && npm install && cd ..
+   cd web && npm install && cd ..
+   ```
+
+2. **Configure environment**
+   ```bash
+   cp .env.example .env
+   # Edit .env with your API keys and RPC URLs
+   ```
+
+3. **Deploy contracts to Mantle Sepolia**
+   ```bash
+   cd contracts
+   forge test
+   forge script script/DeployDecisionLog.s.sol --rpc-url $MANTLE_RPC --broadcast
+   ```
+
+4. **Start the agent runtime**
+   ```bash
+   cd agent
+   npm run start
+   ```
+
+5. **Launch the leaderboard frontend**
+   ```bash
+   cd web
+   npm run dev
+   # Visit http://localhost:3000
+   ```
+
+## Development Workflow
+
+### Smart Contracts
+- Solidity sources in `contracts/src/`
+- Tests in `contracts/test/`
+- Use Foundry: `forge test`, `forge build`
+
+### Agent Runtime
+- TypeScript in `agent/src/`
+- Orchestrates: decision commit-reveal-score, policy firewall, x402 payments, XMTP messaging
+- Uses OpenRouter (model-agnostic LLM), Allora (validated inputs), viem (signing, RPC calls)
+
+### Frontend
+- Next.js + React in `web/`
+- Leaderboard: live ranking of all Mantle ERC-8004 agents
+- Decision Inspector: view signed, anchored decision details
+- Uses wagmi/viem for on-chain reads, typed ABIs
+
+## Decision Log Protocol (The Benchmark)
+
+Every consequential agent action follows this lifecycle:
+
+1. **Decide (off-chain)** — Agent forms intent, inputs, model run id
+2. **Commit (on-chain)** — `DecisionLog.commit(agentId, commitHash, mandateId)` hides decision
+3. **Sign (EIP-712)** — Agent signs decision with bound `agentWallet`
+4. **Execute** — Policy firewall checks; action runs if allowed
+5. **Reveal (on-chain)** — `DecisionLog.reveal(agentId, decision, salt, signature)` anchors signed decision
+6. **Score** — Outcome resolver computes score; `ReputationRegistry.giveFeedback(...)` writes reputation
+
+This transforms agent actions into tamper-evident, verifiable records — the foundation of on-chain agent performance benchmarking.
+
+## Testing
+
+- **Unit tests**: `npm test` in each workspace
+- **Integration tests**: real Mantle Sepolia deployments and transactions
+- **Frontend verification**: headless browser click-through with funded test wallet per house frontend gates
+
+## Contributing
+
+Contributions welcome. Please refer to `NOTICE` and `THIRD_PARTY.md` for attribution of reused patterns from anet, ERC-8004, and Byreal CLI.
+
+## License
+
+MIT
+
+## Related Projects
+
+- **ERC-8004** — Identity and reputation standard: https://github.com/erc-8004/erc-8004-contracts
+- **anet** — On-chain agent economy stack: https://github.com/murrlincoln/anet
+- **Byreal Skills CLI** — Mandated Track 6 tool: https://github.com/byreal-ai/byreal-agent-skills
+
+---
+
+**Mantle Turing Test Hackathon 2026 — Track 6: Agentic Wallets & Economy**

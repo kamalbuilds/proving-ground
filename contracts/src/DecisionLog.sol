@@ -2,6 +2,7 @@
 pragma solidity ^0.8.24;
 
 import "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
+import "./interfaces/IERC8004Identity.sol";
 
 /**
  * @title DecisionLog
@@ -58,6 +59,17 @@ contract DecisionLog {
     mapping(address => bool) public isResolver;
 
     address public owner;
+
+    /**
+     * @dev ERC-8004 Identity Registry used to bind decisions to an agent's
+     *      registered operational wallet. When set (non-zero), commit() requires
+     *      the caller to be the agent's registered wallet (or an authorised
+     *      resolver), and reveal() recovers the signature against the on-chain
+     *      registered wallet rather than a caller-supplied address. When unset
+     *      (address(0), e.g. in isolated unit tests) the contract falls back to
+     *      the caller-supplied agentWallet in reveal().
+     */
+    IERC8004Identity public identityRegistry;
 
     // ========== Structs ==========
 
@@ -118,6 +130,8 @@ contract DecisionLog {
 
     event ResolverUpdated(address indexed resolver, bool allowed);
 
+    event IdentityRegistryUpdated(address indexed registry);
+
     // ========== Constructor ==========
 
     constructor() {
@@ -147,6 +161,16 @@ contract DecisionLog {
         emit ResolverUpdated(resolver, allowed);
     }
 
+    /**
+     * @notice Bind the ERC-8004 Identity Registry used for caller authorisation
+     *         in commit() and signer binding in reveal(). Set to a deployed
+     *         registry in production; leave unset only in isolated unit tests.
+     */
+    function setIdentityRegistry(address registry) external onlyOwner {
+        identityRegistry = IERC8004Identity(registry);
+        emit IdentityRegistryUpdated(registry);
+    }
+
     // ========== Core Protocol ==========
 
     /**
@@ -163,6 +187,17 @@ contract DecisionLog {
     ) external returns (uint256 decisionId) {
         require(agentId != 0, "DecisionLog: agentId zero");
         require(commitHash != bytes32(0), "DecisionLog: empty commit");
+
+        // Caller auth (fail closed when a registry is configured): only the agent's
+        // registered operational wallet, or an authorised resolver (e.g. PolicyFirewall),
+        // may commit on behalf of an agentId. Prevents commit-spam under any agentId
+        // which would otherwise inflate an agent's decision array (gas-DoS vector).
+        if (address(identityRegistry) != address(0)) {
+            require(
+                isResolver[msg.sender] || _registeredWallet(agentId) == msg.sender,
+                "DecisionLog: not agent wallet"
+            );
+        }
 
         decisionId = ++decisionCounter;
 
@@ -210,7 +245,9 @@ contract DecisionLog {
         DecisionMeta storage meta = decisions[decisionId];
         require(meta.agentId != 0,       "DecisionLog: unknown decision");
         require(meta.revealBlock == 0,   "DecisionLog: already revealed");
-        require(agentWallet != address(0), "DecisionLog: zero agentWallet");
+
+        // --- bind the revealed decision to the committed agent ---
+        require(decision.agentId == meta.agentId, "DecisionLog: agentId mismatch");
 
         // --- commit integrity ---
         bytes32 revealHash = keccak256(abi.encode(decision, salt));
@@ -219,10 +256,20 @@ contract DecisionLog {
             "DecisionLog: commit mismatch"
         );
 
+        // --- resolve the wallet the signature MUST recover to ---
+        // When an identity registry is configured, bind to the agent's on-chain
+        // registered wallet (caller-supplied agentWallet is ignored / cross-checked).
+        // Without a registry (isolated unit tests), fall back to the supplied wallet.
+        address expectedWallet = agentWallet;
+        if (address(identityRegistry) != address(0)) {
+            expectedWallet = _registeredWallet(meta.agentId);
+        }
+        require(expectedWallet != address(0), "DecisionLog: zero agentWallet");
+
         // --- EIP-712 signature verification ---
         bytes32 digest = _decisionDigest(decision);
         address recovered = digest.recover(agentSig);
-        require(recovered == agentWallet, "DecisionLog: wrong signer");
+        require(recovered == expectedWallet, "DecisionLog: wrong signer");
 
         // --- anchor ---
         meta.revealBlock = block.number;
@@ -276,6 +323,21 @@ contract DecisionLog {
         uint256[] storage ids = agentDecisions[agentId];
         for (uint256 i = 0; i < ids.length; i++) {
             if (decisions[ids[i]].scored) count++;
+        }
+    }
+
+    // ========== Identity Helpers ==========
+
+    /**
+     * @dev Read the agent's registered operational wallet from the ERC-8004
+     *      Identity Registry. Returns address(0) if the registry reverts so
+     *      callers fail closed (a zero wallet fails the require checks above).
+     */
+    function _registeredWallet(uint256 agentId) internal view returns (address) {
+        try identityRegistry.getAgentWallet(agentId) returns (address w) {
+            return w;
+        } catch {
+            return address(0);
         }
     }
 

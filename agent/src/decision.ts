@@ -230,7 +230,48 @@ export async function commitDecision(
 }
 
 /**
+ * The EIP-712 typed-data definition the DecisionLog contract verifies.
+ * The `Decision` member order and types mirror DecisionLog.DECISION_TYPEHASH exactly:
+ *   Decision(uint256 agentId,bytes32 mandateId,string actionType,bytes payload,
+ *            bytes32 alloraInferenceId,string modelRunId)
+ */
+export const DECISION_EIP712_TYPES = {
+  Decision: [
+    { name: "agentId", type: "uint256" },
+    { name: "mandateId", type: "bytes32" },
+    { name: "actionType", type: "string" },
+    { name: "payload", type: "bytes" },
+    { name: "alloraInferenceId", type: "bytes32" },
+    { name: "modelRunId", type: "string" },
+  ],
+} as const;
+
+/**
+ * Build the EIP-712 domain object that matches DecisionLog.domainSeparator():
+ *   EIP712Domain(name="ProvingGround", version="1", chainId, verifyingContract=this).
+ */
+export function buildDecisionDomain(
+  contractAddress: `0x${string}`,
+  chainId: bigint
+) {
+  return {
+    name: "ProvingGround",
+    version: "1",
+    chainId,
+    verifyingContract: contractAddress,
+  } as const;
+}
+
+/**
  * Step 3: EIP-712 sign the decision payload with the agentWallet.
+ *
+ * Uses `signTypedData` so the signature is over the raw EIP-712 digest
+ * (keccak256(0x1901 || domainSeparator || structHash)) WITHOUT the EIP-191
+ * personal_sign prefix. This is exactly what DecisionLog.reveal() recovers
+ * against via `digest.recover(agentSig)`. Signing with `signMessage` would
+ * apply the "\x19Ethereum Signed Message:\n32" prefix and the recovered
+ * address would never match the agent wallet, reverting every reveal().
+ *
  * Returns the signature bytes (hex).
  */
 export async function signDecision(
@@ -239,12 +280,19 @@ export async function signDecision(
   chainId: bigint,
   wc: WalletClient = walletClient
 ): Promise<Hex> {
-  const digest = buildDecisionDigest(decision, contractAddress, chainId);
-
-  // signMessage on raw bytes (not the "Ethereum Signed Message" wrapper)
-  const sig = await wc.signMessage({
+  const sig = await wc.signTypedData({
     account: wc.account as Account,
-    message: { raw: digest },
+    domain: buildDecisionDomain(contractAddress, chainId),
+    types: DECISION_EIP712_TYPES,
+    primaryType: "Decision",
+    message: {
+      agentId: decision.agentId,
+      mandateId: decision.mandateId,
+      actionType: decision.actionType,
+      payload: decision.payload,
+      alloraInferenceId: decision.alloraInferenceId,
+      modelRunId: decision.modelRunId,
+    },
   });
 
   console.log(`[DecisionLog] EIP-712 signed. sig=${sig.slice(0, 20)}…`);

@@ -6,11 +6,12 @@
   "main": "dist/index.js",
   "type": "module",
   "scripts": {
+    "prestart": "npm run typecheck",
     "start": "node --import tsx/esm src/agent.ts",
     "dev": "node --import tsx/esm --watch src/agent.ts",
     "build": "tsc",
     "typecheck": "tsc --noEmit",
-    "test": "node --test dist/**/*.test.js",
+    "test": "node --import tsx/esm --test test/**/*.test.ts",
     "index": "node --import tsx/esm src/indexer.ts"
   },
   "dependencies": {

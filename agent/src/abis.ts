@@ -200,7 +200,7 @@ export const JOB_MARKET_ABI = [
       { name: "minScore", type: "uint256" },
     ],
     outputs: [{ name: "jobId", type: "uint256" }],
-    stateMutability: "payable",
+    stateMutability: "nonpayable",
   },
   {
     type: "function",
@@ -271,6 +271,7 @@ export const JOB_MARKET_ABI = [
           { name: "minScore", type: "uint256" },
           { name: "termsHash", type: "bytes32" },
           { name: "escrowed", type: "uint256" },
+          { name: "fundedBlock", type: "uint256" },
           { name: "deliveryBlock", type: "uint256" },
           { name: "status", type: "uint8" },
         ],

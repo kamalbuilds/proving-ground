@@ -49,8 +49,9 @@ export async function postJob(params: {
     address: contractAddress,
     abi: JOB_MARKET_ABI,
     functionName: "postJob",
+    // postJob is non-payable: escrow is funded later via fund(). Sending value
+    // here would strand funds and then fund() would charge the budget again.
     args: [posterId, specURI, budget, minScore],
-    value: budget, // posts with initial budget attached
     account: wc.account as Account,
     chain: wc.chain,
   });

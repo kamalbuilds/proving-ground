@@ -172,6 +172,7 @@ async function main(): Promise<void> {
       mandateId: jobMandateId,
       scoutSignal,
       scoutAgentId,
+      scout, // Trader triggers Scout's reveal before delivery/evaluation
       scoutWc: walletClient,
     });
 
@@ -181,11 +182,6 @@ async function main(): Promise<void> {
     console.log(`  Execution ref: ${result.executionTxRef}`);
     console.log(`  Reveal tx: ${result.revealTxHash}`);
     console.log(`  Evaluate tx: ${result.evaluateTxHash}`);
-
-    // Scout reveals its research decision now that job outcome is known
-    console.log("\n[Runtime] Scout revealing committed research decision…");
-    const revealTx = await scout.revealResearch(scoutSignal, result.executionTxRef);
-    console.log(`  Scout reveal tx: ${revealTx}`);
 
     // Print updated scores
     console.log("\n[Runtime] Updated reputation scores after ACP loop:");

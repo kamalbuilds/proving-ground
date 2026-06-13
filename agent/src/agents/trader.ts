@@ -29,9 +29,17 @@ import {
   DECISION_LOG,
   JOB_MARKET,
   REPUTATION_ORACLE,
+  SWAP_TOKEN_IN,
+  SWAP_TOKEN_OUT,
+  SWAP_AMOUNT_IN,
+  MERCHANT_MOE_ROUTER,
 } from "../config.js";
 import { walletClient, agentAccount } from "../client.js";
 import { formTradingDecision } from "../llm.js";
+import { mantleSwap } from "../byreal-mantle-plugin.js";
+import { ScoutAgent } from "./scout.js";
+import { XMTP_ENABLED, AGENT_B_PRIVATE_KEY } from "../config.js";
+import { initXmtp, sendNegotiationMessage, buildTermsDocument } from "../messaging.js";
 import {
   commitDecision,
   signDecision,
@@ -118,18 +126,32 @@ export class TraderAgent {
   }): Promise<{ termsHash: `0x${string}` }> {
     if (!JOB_MARKET) throw new Error("[Trader] JOB_MARKET not set");
 
-    const { jobId, scoutAgentId, budget, specURI, deliveryDeadlineBlocks, scoutWc } = params;
+    const { jobId, scoutAgentId, scoutWalletAddress, budget, specURI, deliveryDeadlineBlocks, scoutWc } = params;
 
-    // Build terms document (content bound on-chain via keccak256)
-    const termsDocument = JSON.stringify({
-      jobId: jobId.toString(),
-      posterId: this.agentId.toString(),
-      workerId: scoutAgentId.toString(),
+    // Build the canonical ACP terms document. Its keccak256 hash is what binds
+    // the off-chain negotiation to the on-chain commitBid record.
+    const termsDocument = buildTermsDocument({
+      jobId,
+      posterId: this.agentId,
+      workerId: scoutAgentId,
       specURI,
-      budget: budget.toString(),
+      budget,
       deliveryDeadlineBlocks,
-      timestamp: Math.floor(Date.now() / 1000),
     });
+
+    // Negotiation phase: when XMTP is enabled, exchange the terms document over
+    // XMTP before committing its hash, so the on-chain record is bound to a real
+    // agent-to-agent message. Both agents must be reachable on the XMTP network.
+    if (XMTP_ENABLED && AGENT_B_PRIVATE_KEY) {
+      try {
+        const xmtp = await initXmtp(AGENT_B_PRIVATE_KEY);
+        await sendNegotiationMessage(xmtp, scoutWalletAddress, termsDocument);
+        console.log(`[Trader] Terms negotiated over XMTP with ${scoutWalletAddress}`);
+      } catch (err) {
+        console.error("[Trader] XMTP negotiation failed:", err);
+        throw err;
+      }
+    }
 
     // Scout commits the bid (reputation-gated)
     const { termsHash } = await commitBid({
@@ -161,12 +183,13 @@ export class TraderAgent {
     mandateId: `0x${string}`;
     scoutSignal: ScoutSignal;
     scoutAgentId: bigint;
+    scout: ScoutAgent;
     scoutWc: WalletClient;
   }): Promise<TraderExecutionResult> {
     if (!DECISION_LOG) throw new Error("[Trader] DECISION_LOG not set");
     if (!JOB_MARKET) throw new Error("[Trader] JOB_MARKET not set");
 
-    const { jobId, mandateId, scoutSignal, scoutAgentId, scoutWc } = params;
+    const { jobId, mandateId, scoutSignal, scoutAgentId, scout, scoutWc } = params;
 
     // Form Trader's execution decision via LLM
     const traderDecision = await formTradingDecision({
@@ -210,18 +233,40 @@ export class TraderAgent {
     const chainId = BigInt(mantleSepolia.id);
     const agentSig = await signDecision(decision, DECISION_LOG as `0x${string}`, chainId, this.wc);
 
-    // "Execute" the trade — in production this calls the Byreal plugin or Merchant Moe directly.
-    // Here we record the execution reference as the job delivery.
-    const executionTxRef = keccak256(
-      encodeAbiParameters(
-        [{ type: "uint256" }, { type: "string" }, { type: "uint256" }],
-        [jobId, traderDecision.actionType, BigInt(Date.now())]
-      )
-    ) as `0x${string}`;
+    // Execute the trade. When a DEX venue is configured (router + token pair),
+    // run a real on-chain swap and anchor the decision to its tx hash. Otherwise
+    // anchor to the on-chain commit tx so the reference is a real, resolvable
+    // transaction rather than a fabricated local hash.
+    let executionTxRef: `0x${string}`;
+    if (
+      MERCHANT_MOE_ROUTER &&
+      SWAP_TOKEN_IN &&
+      SWAP_TOKEN_OUT &&
+      SWAP_AMOUNT_IN !== undefined &&
+      traderDecision.actionType !== "HOLD"
+    ) {
+      console.log(
+        `[Trader] Executing real DEX swap on Merchant Moe: ${SWAP_AMOUNT_IN} ${SWAP_TOKEN_IN} -> ${SWAP_TOKEN_OUT}`
+      );
+      const swap = await mantleSwap({
+        tokenIn: SWAP_TOKEN_IN,
+        tokenOut: SWAP_TOKEN_OUT,
+        amountIn: SWAP_AMOUNT_IN,
+        wc: this.wc,
+      });
+      executionTxRef = swap.txHash;
+      console.log(`[Trader] Swap tx (executionTxRef): ${executionTxRef}`);
+    } else {
+      // No DEX venue configured for this run: anchor to the commit tx so the
+      // executionTxRef resolves on-chain. This is NOT a swap and is logged as such.
+      executionTxRef = commitTxHash;
+      console.log(
+        `[Trader] No DEX swap configured (set MERCHANT_MOE_ROUTER + SWAP_TOKEN_IN/OUT/AMOUNT_IN). ` +
+          `Anchoring executionTxRef to commit tx ${executionTxRef}.`
+      );
+    }
 
-    console.log(`[Trader] Execution reference: ${executionTxRef}`);
-
-    // Reveal Trader's decision
+    // Reveal Trader's decision (after execution, restoring commit->sign->execute->reveal order)
     const { revealTxHash } = await revealDecision({
       decisionId,
       decision,
@@ -233,8 +278,10 @@ export class TraderAgent {
       wc: this.wc,
     });
 
-    // Scout reveals its own committed decision now that the outcome is known
-    await scoutWc.writeContract; // Scout's reveal is triggered from outside
+    // Scout reveals its own committed research decision now that the outcome is
+    // known, BEFORE deliver/evaluate, so scoring always follows a real reveal.
+    console.log("[Trader] Triggering Scout reveal before delivery…");
+    await scout.revealResearch(scoutSignal, executionTxRef);
 
     // Worker (Scout) delivers the work
     await deliverWork({

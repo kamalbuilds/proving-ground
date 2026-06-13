@@ -110,11 +110,41 @@ export const AGENT_B_ID = process.env.AGENT_B_ID ? BigInt(process.env.AGENT_B_ID
 // ─── Optional integrations ───────────────────────────────────────────────────
 
 export const XMTP_ENV = (process.env.XMTP_ENV as "dev" | "production" | undefined) ?? "dev";
+
+/**
+ * When true, the ACP negotiation phase exchanges the terms document over XMTP
+ * (both agents must be reachable on the XMTP network) before committing its hash
+ * on-chain. When false, the same canonical terms document is committed directly
+ * without the live message exchange.
+ */
+export const XMTP_ENABLED = process.env.XMTP_ENABLED === "true";
 export const ALLORA_API_KEY = optionalEnv("ALLORA_API_KEY");
 export const ALLORA_BASE_URL =
   process.env.ALLORA_BASE_URL ?? "https://api.allora.network/v2";
 
 export const BYREAL_API_KEY = optionalEnv("BYREAL_API_KEY");
+
+// ─── DEX swap config (Merchant Moe / Agni on Mantle) ──────────────────────────
+
+/**
+ * When SWAP_TOKEN_IN, SWAP_TOKEN_OUT and MERCHANT_MOE_ROUTER are all set, the
+ * Trader executes a real on-chain DEX swap and uses the swap tx hash as the
+ * decision's executionTxRef. When unset, the loop runs without a live trade and
+ * the executionTxRef is derived from the on-chain commit (clearly logged, never
+ * presented as a swap that did not happen).
+ */
+export const SWAP_TOKEN_IN = (optionalEnv("SWAP_TOKEN_IN") || undefined) as
+  | `0x${string}`
+  | undefined;
+export const SWAP_TOKEN_OUT = (optionalEnv("SWAP_TOKEN_OUT") || undefined) as
+  | `0x${string}`
+  | undefined;
+export const SWAP_AMOUNT_IN = process.env.SWAP_AMOUNT_IN
+  ? BigInt(process.env.SWAP_AMOUNT_IN)
+  : undefined;
+export const MERCHANT_MOE_ROUTER = (optionalEnv("MERCHANT_MOE_ROUTER") || undefined) as
+  | `0x${string}`
+  | undefined;
 
 // ─── Demo schema for ERC-8004 feedback writes ─────────────────────────────────
 

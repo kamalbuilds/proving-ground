@@ -47,6 +47,20 @@ contract MockIdentityRegistry is IERC8004Identity {
     function getMetadata(uint256, string calldata) external pure returns (string memory) { return ""; }
 }
 
+/// @dev Identity registry whose reads always revert, simulating an unset/wrong
+///      or unavailable ERC-8004 registry at runtime. Used to prove fail-closed auth.
+contract RevertingIdentityRegistry is IERC8004Identity {
+    error Unavailable();
+
+    function register(string calldata) external pure returns (uint256) { revert Unavailable(); }
+    function setAgentWallet(uint256, address, uint256, bytes calldata) external pure { revert Unavailable(); }
+    function setMetadata(uint256, string calldata, string calldata) external pure { revert Unavailable(); }
+    function ownerOf(uint256) external pure returns (address) { revert Unavailable(); }
+    function getAgentWallet(uint256) external pure returns (address) { revert Unavailable(); }
+    function tokenURI(uint256) external pure returns (string memory) { revert Unavailable(); }
+    function getMetadata(uint256, string calldata) external pure returns (string memory) { revert Unavailable(); }
+}
+
 contract MockReputationRegistry is IERC8004Reputation {
     mapping(uint256 => int256) public _scores;
     mapping(uint256 => uint256) public _counts;
@@ -286,6 +300,25 @@ contract ProvingGroundTest is Test {
         assertLt(score, 2e17); // less than 0.2 * 1e18
     }
 
+    /// H1 boundary: a single perfect decision must produce EXACTLY 1e18, never above.
+    function test_oracle_perfect_decision_is_exactly_one() public {
+        uint256 decisionId = _commitAndReveal(AGENT_A_ID, AGENT_A_PK, agentA);
+        log_.score(decisionId, 1e18, 18, bytes32(0));
+
+        uint256 score = oracle.getAgentScore(AGENT_A_ID);
+        assertEq(score, 1e18);
+        assertLe(score, 1e18); // invariant: never exceeds the ceiling
+    }
+
+    /// H1 boundary: a single worst decision must produce EXACTLY 0.
+    function test_oracle_worst_decision_is_exactly_zero() public {
+        uint256 decisionId = _commitAndReveal(AGENT_A_ID, AGENT_A_PK, agentA);
+        log_.score(decisionId, -1e18, 18, bytes32(0));
+
+        uint256 score = oracle.getAgentScore(AGENT_A_ID);
+        assertEq(score, 0);
+    }
+
     // ============================================================
     //  AgentJobMarket: full ACP loop
     // ============================================================
@@ -294,7 +327,7 @@ contract ProvingGroundTest is Test {
         // 1. Post job
         vm.deal(agentA, 1 ether);
         vm.prank(agentA);
-        uint256 jobId = market.postJob{value: 0}(
+        uint256 jobId = market.postJob(
             AGENT_A_ID,
             "ipfs://spec",
             0.5 ether,
@@ -384,6 +417,7 @@ contract ProvingGroundTest is Test {
     // ============================================================
 
     function test_firewall_allows_by_default() public {
+        vm.prank(agentA);
         (bool allowed, , ) = firewall.checkAction(
             AGENT_A_ID,
             address(0xCAFE),
@@ -401,6 +435,7 @@ contract ProvingGroundTest is Test {
         vm.prank(agentA);
         firewall.setDenylist(AGENT_A_ID, badActor, true);
 
+        vm.prank(agentA);
         (bool allowed, string memory reason, ) = firewall.checkAction(
             AGENT_A_ID,
             badActor,
@@ -424,6 +459,7 @@ contract ProvingGroundTest is Test {
         firewall.setPolicy(AGENT_A_ID, 1, 1, 1000, 0);
 
         // But allowlisted address bypasses it
+        vm.prank(agentA);
         (bool allowed, , ) = firewall.checkAction(
             AGENT_A_ID,
             goodActor,
@@ -445,6 +481,7 @@ contract ProvingGroundTest is Test {
             0             // no counterparty score check
         );
 
+        vm.prank(agentA);
         (bool allowed, string memory reason, ) = firewall.checkAction(
             AGENT_A_ID,
             address(0xABC),
@@ -468,12 +505,14 @@ contract ProvingGroundTest is Test {
         );
 
         // First tx uses 0.09 ETH — ok
+        vm.prank(agentA);
         (bool ok, , ) = firewall.checkAction(
             AGENT_A_ID, address(0xABC), 0.09 ether, 0, bytes32(0), bytes32(0)
         );
         assertTrue(ok);
 
         // Second tx tries 0.02 ETH — would exceed 0.1 budget
+        vm.prank(agentA);
         (bool ok2, string memory r2, ) = firewall.checkAction(
             AGENT_A_ID, address(0xABC), 0.02 ether, 0, bytes32(0), bytes32(0)
         );
@@ -492,6 +531,7 @@ contract ProvingGroundTest is Test {
         );
 
         // agentB has neutral score (0.5e18), below 0.8e18
+        vm.prank(agentA);
         (bool allowed, string memory reason, ) = firewall.checkAction(
             AGENT_A_ID,
             agentB,
@@ -502,6 +542,110 @@ contract ProvingGroundTest is Test {
         );
         assertFalse(allowed);
         assertEq(reason, "COUNTERPARTY_SCORE");
+    }
+
+    // ============================================================
+    //  C3: fail-closed authorisation on registry revert
+    // ============================================================
+
+    /// When the identity registry reverts, postJob must DENY (not silently allow).
+    function test_jobmarket_fails_closed_on_registry_revert() public {
+        RevertingIdentityRegistry badReg = new RevertingIdentityRegistry();
+        AgentJobMarket m2 = new AgentJobMarket(address(badReg), address(oracle), address(log_));
+
+        vm.deal(agentA, 1 ether);
+        vm.prank(agentA);
+        vm.expectRevert("JobMarket: not agent owner");
+        m2.postJob(AGENT_A_ID, "ipfs://x", 0.1 ether, 0);
+    }
+
+    /// When the identity registry reverts, checkAction must DENY (not silently allow).
+    function test_firewall_fails_closed_on_registry_revert() public {
+        RevertingIdentityRegistry badReg = new RevertingIdentityRegistry();
+        PolicyFirewall fw2 = new PolicyFirewall(address(badReg), address(oracle), address(log_));
+
+        vm.prank(agentA);
+        vm.expectRevert("Firewall: not agent owner");
+        fw2.checkAction(AGENT_A_ID, address(0xCAFE), 0.01 ether, 0, bytes32(0), bytes32(0));
+    }
+
+    // ============================================================
+    //  H3 / H4: DecisionLog binds to on-chain registered wallet
+    // ============================================================
+
+    /// With a registry bound, commit() must reject a caller that is not the
+    /// agent's registered wallet (and not a resolver).
+    function test_decisionlog_commit_requires_registered_wallet() public {
+        DecisionLog bound = new DecisionLog();
+        bound.setIdentityRegistry(address(idReg));
+
+        bytes32 h = keccak256("commit");
+
+        // Stranger cannot commit for AGENT_A_ID
+        vm.prank(address(0xBEEF));
+        vm.expectRevert("DecisionLog: not agent wallet");
+        bound.commit(AGENT_A_ID, h, bytes32(0));
+
+        // The registered wallet (agentA) can
+        vm.prank(agentA);
+        uint256 id = bound.commit(AGENT_A_ID, h, bytes32(0));
+        assertEq(id, 1);
+    }
+
+    /// With a registry bound, reveal() recovers against the ON-CHAIN registered
+    /// wallet and ignores a caller-supplied spoofed wallet.
+    function test_decisionlog_reveal_binds_to_registered_wallet() public {
+        DecisionLog bound = new DecisionLog();
+        bound.setIdentityRegistry(address(idReg));
+
+        bytes32 salt = keccak256("bindsalt");
+        DecisionLog.Decision memory d = _mockDecision(AGENT_A_ID);
+        bytes32 commitHash = keccak256(abi.encode(d, salt));
+
+        vm.prank(agentA);
+        uint256 id = bound.commit(AGENT_A_ID, commitHash, bytes32(0));
+
+        // Sign with agentB's key but pass agentB as the "wallet": must still fail,
+        // because the contract binds to AGENT_A_ID's registered wallet (agentA).
+        bytes memory wrongSig = _sign712(AGENT_B_PK, bound.domainSeparator(), d);
+        vm.expectRevert("DecisionLog: wrong signer");
+        bound.reveal(id, d, salt, wrongSig, bytes32(0), agentB);
+
+        // Correct signature by agentA succeeds even if caller passes a spoofed wallet.
+        bytes memory rightSig = _sign712(AGENT_A_PK, bound.domainSeparator(), d);
+        bound.reveal(id, d, salt, rightSig, bytes32(uint256(0xABCD)), address(0xDEAD));
+
+        (DecisionLog.DecisionMeta memory meta, ) = bound.getDecision(id);
+        assertGt(meta.revealBlock, 0);
+    }
+
+    // ============================================================
+    //  H5: Active escrow refund is timelocked
+    // ============================================================
+
+    function test_refund_active_is_timelocked() public {
+        vm.deal(agentA, 1 ether);
+
+        vm.prank(agentA);
+        uint256 jobId = market.postJob(AGENT_A_ID, "ipfs://t", 0.2 ether, 0);
+
+        vm.prank(agentB);
+        market.commitBid(jobId, AGENT_B_ID, keccak256("terms"));
+
+        vm.prank(agentA);
+        market.fund{value: 0.2 ether}(jobId);
+
+        // Immediate refund of an Active job is blocked by the timelock.
+        vm.prank(agentA);
+        vm.expectRevert("JobMarket: refund timelock");
+        market.refund(jobId);
+
+        // After REFUND_DELAY blocks, the poster can reclaim.
+        vm.roll(block.number + market.REFUND_DELAY());
+        uint256 balBefore = agentA.balance;
+        vm.prank(agentA);
+        market.refund(jobId);
+        assertEq(agentA.balance - balBefore, 0.2 ether);
     }
 
     // ============================================================

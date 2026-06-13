@@ -192,9 +192,11 @@ This transforms agent actions into tamper-evident, verifiable records — the fo
 
 ## Testing
 
-- **Unit tests**: `npm test` in each workspace
-- **Integration tests**: real Mantle Sepolia deployments and transactions
-- **Frontend verification**: headless browser click-through with funded test wallet per house frontend gates
+- **Unit tests (contracts)**: `forge test` in `contracts/` covers the full commit-reveal-score lifecycle, EIP-712 verify, tamper and wrong-signer reverts, fail-closed registry auth, the score `[0,1e18]` invariant (exact boundary tests), the ACP job loop, dispute and time-locked refund, oracle scoring, and the firewall layers.
+- **Live signer/recover parity test**: `agent/test/eip712-reveal.test.ts` spawns a local EVM (anvil), deploys the compiled `DecisionLog` artifact, signs a decision through the production `signDecision` (viem `signTypedData`), and calls `reveal()` on-chain. This proves the TypeScript signer and the on-chain recover path agree end to end, not just inside a Solidity test helper.
+- **Type checks**: `tsc --noEmit` gates both the agent (`prestart` hook) and web workspaces.
+- **Mantle Sepolia deploy + seed**: run `forge script script/Deploy.s.sol --broadcast` against Mantle Sepolia, then the agent seed path to anchor live commit/reveal/score cycles. Until that is run the frontend shows an explicit "contracts not yet deployed" banner and reads live on-chain data only (never placeholder numbers).
+- **Frontend verification**: headless browser click-through with a funded test wallet per the frontend gates.
 
 ## Contributing
 

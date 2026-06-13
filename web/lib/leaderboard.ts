@@ -45,11 +45,21 @@ export async function fetchLeaderboard(): Promise<AgentRow[]> {
     "event Transfer(address indexed from, address indexed to, uint256 indexed tokenId)"
   );
 
+  // When DEPLOY_BLOCK is not set, fall back to the last 10_000 blocks so the
+  // leaderboard never triggers a full-chain scan in the browser.
+  let fromBlock: bigint;
+  if (DEPLOY_BLOCK > 0n) {
+    fromBlock = DEPLOY_BLOCK;
+  } else {
+    const latest = await publicClient.getBlockNumber();
+    fromBlock = latest > 10_000n ? latest - 10_000n : 1n;
+  }
+
   const mintLogs = await getLogsWithRetry(
     publicClient,
     ERC8004_IDENTITY_REGISTRY,
     transferEvent,
-    DEPLOY_BLOCK > 0n ? DEPLOY_BLOCK : 1n,
+    fromBlock,
     "latest",
     1_000n,
     MAX_LOG_PAGES

@@ -41,8 +41,16 @@ const SCORED_EVENT = parseAbiItem(
   "event DecisionScored(uint256 indexed decisionId, uint256 indexed agentId, int128 score, uint8 decimals, bytes32 outcomeRef)"
 );
 
-function safeFrom(): bigint {
-  return DEPLOY_BLOCK > 0n ? DEPLOY_BLOCK : 1n;
+/**
+ * Compute a safe getLogs lower-bound.
+ * When DEPLOY_BLOCK is set (> 0), use it.  When unset, fall back to
+ * (latestBlock - 10_000) so the inspector never triggers a full-chain scan
+ * in the browser while contracts are not yet deployed.
+ */
+async function safeFrom(): Promise<bigint> {
+  if (DEPLOY_BLOCK > 0n) return DEPLOY_BLOCK;
+  const latest = await publicClient.getBlockNumber();
+  return latest > 10_000n ? latest - 10_000n : 1n;
 }
 
 function bigIntArg(args: Record<string, unknown>, key: string): bigint | undefined {
@@ -130,7 +138,7 @@ function sortByBlockDesc(events: DecisionEvent[]): DecisionEvent[] {
 export async function fetchAgentDecisionEvents(
   agentId: bigint
 ): Promise<DecisionEvent[]> {
-  const from = safeFrom();
+  const from = await safeFrom();
 
   const [committed, revealed, scored] = await Promise.all([
     getLogsWithRetry(publicClient, DECISION_LOG_ADDRESS, COMMITTED_EVENT, from, "latest", 1_000n, MAX_LOG_PAGES),
@@ -149,7 +157,7 @@ export async function fetchAgentDecisionEvents(
 
 /** Fetch latest N decision events across ALL agents (for the live feed). */
 export async function fetchRecentDecisionEvents(limit = 50): Promise<DecisionEvent[]> {
-  const from = safeFrom();
+  const from = await safeFrom();
 
   const [committed, revealed, scored] = await Promise.all([
     getLogsWithRetry(publicClient, DECISION_LOG_ADDRESS, COMMITTED_EVENT, from, "latest", 1_000n, 10),

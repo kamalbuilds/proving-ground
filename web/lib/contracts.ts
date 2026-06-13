@@ -47,8 +47,12 @@ export const POLICY_FIREWALL_ADDRESS =
 /**
  * The deploy block for DecisionLog on Mantle Sepolia.
  * All getLogs calls MUST start from this block to avoid full-chain scans that
- * time out in the browser. Set this after the first deploy and never let it be 0
- * in production (the fallback guards against accidental genesis scans).
+ * time out in the browser. Set NEXT_PUBLIC_DEPLOY_BLOCK after the first deploy.
+ *
+ * When unset (0), the safeFromBlock() helper below falls back to
+ * (latestBlock - 10_000) so the leaderboard and inspector still render
+ * without a full-chain scan. Only events in the last ~10k blocks are visible
+ * until a real deploy block is configured.
  */
 export const DEPLOY_BLOCK = BigInt(
   process.env.NEXT_PUBLIC_DEPLOY_BLOCK ?? "0"
@@ -56,3 +60,16 @@ export const DEPLOY_BLOCK = BigInt(
 
 /** Maximum number of 1000-block pages to scan in a single getLogs burst. */
 export const MAX_LOG_PAGES = 20;
+
+const ZERO_ADDRESS = "0x0000000000000000000000000000000000000000";
+
+/**
+ * Whether the Proving Ground contracts have been deployed and wired into the
+ * frontend env. The UI uses this to render an explicit "not yet deployed"
+ * banner instead of silently showing empty panels (which a viewer could
+ * mistake for "no activity yet"). It is true only when the core DecisionLog
+ * and ReputationOracle addresses are non-zero.
+ */
+export const CONTRACTS_DEPLOYED =
+  DECISION_LOG_ADDRESS.toLowerCase() !== ZERO_ADDRESS &&
+  REPUTATION_ORACLE_ADDRESS.toLowerCase() !== ZERO_ADDRESS;

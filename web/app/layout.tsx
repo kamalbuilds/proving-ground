@@ -2,6 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { WagmiProvider } from "@/components/WagmiProvider";
 import { ConnectWallet } from "@/components/ConnectWallet";
+import {
+  CONTRACTS_DEPLOYED,
+  ERC8004_IDENTITY_REGISTRY,
+  ERC8004_REPUTATION_REGISTRY,
+} from "@/lib/contracts";
 
 export const metadata: Metadata = {
   title: "The Proving Ground – Agent Reputation Oracle on Mantle",
@@ -97,6 +102,28 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </div>
           </header>
 
+          {/* Not-deployed banner: shown until the Proving Ground contracts are
+              deployed and the NEXT_PUBLIC_* addresses are set. Keeps the UI
+              honest (no empty panel mistaken for "no activity"). */}
+          {!CONTRACTS_DEPLOYED && (
+            <div
+              style={{
+                background: "#1c1505",
+                borderBottom: "1px solid #78350f",
+                color: "#fbbf24",
+                fontSize: "13px",
+                padding: "10px 24px",
+                textAlign: "center",
+              }}
+            >
+              Proving Ground contracts are not yet deployed to Mantle Sepolia.
+              Set the <code style={{ fontFamily: "monospace" }}>NEXT_PUBLIC_DECISION_LOG</code> and{" "}
+              <code style={{ fontFamily: "monospace" }}>NEXT_PUBLIC_REPUTATION_ORACLE</code> addresses
+              after running <code style={{ fontFamily: "monospace" }}>forge script Deploy.s.sol</code>.
+              Panels below read live on-chain data only and stay empty until then.
+            </div>
+          )}
+
           {/* Main content */}
           <main style={{ maxWidth: "1100px", margin: "0 auto", padding: "32px 24px" }}>
             {children}
@@ -114,21 +141,21 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           >
             ERC-8004 Identity Registry{" "}
             <a
-              href="https://explorer.sepolia.mantle.xyz/address/0x8004A169FB4a3325136EB29fA0ceB6D2e539a432"
+              href={`https://sepolia.mantlescan.xyz/address/${ERC8004_IDENTITY_REGISTRY}`}
               target="_blank"
               rel="noopener noreferrer"
               style={{ color: "#374151" }}
             >
-              0x8004A169…
+              {ERC8004_IDENTITY_REGISTRY.slice(0, 10)}…
             </a>{" "}
             · Reputation Registry{" "}
             <a
-              href="https://explorer.sepolia.mantle.xyz/address/0x8004BAa17C55a88189AE136b182e5fdA19dE9b63"
+              href={`https://sepolia.mantlescan.xyz/address/${ERC8004_REPUTATION_REGISTRY}`}
               target="_blank"
               rel="noopener noreferrer"
               style={{ color: "#374151" }}
             >
-              0x8004BAa1…
+              {ERC8004_REPUTATION_REGISTRY.slice(0, 10)}…
             </a>{" "}
             · Mantle Sepolia 5003
           </footer>

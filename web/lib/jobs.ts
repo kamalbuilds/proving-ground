@@ -47,8 +47,15 @@ const JOB_POSTED_EVENT = parseAbiItem(
   "event JobPosted(uint256 indexed jobId, uint256 indexed posterId, uint256 budget, uint256 minScore, string specURI)"
 );
 
-function safeFrom(): bigint {
-  return DEPLOY_BLOCK > 0n ? DEPLOY_BLOCK : 1n;
+/**
+ * Compute a safe getLogs lower-bound.
+ * When DEPLOY_BLOCK is set (> 0), use it.  When unset, fall back to
+ * (latestBlock - 10_000) to avoid a full-chain scan in the browser.
+ */
+async function safeFrom(): Promise<bigint> {
+  if (DEPLOY_BLOCK > 0n) return DEPLOY_BLOCK;
+  const latest = await publicClient.getBlockNumber();
+  return latest > 10_000n ? latest - 10_000n : 1n;
 }
 
 /** Fetch all job IDs from JobPosted events and return their current on-chain state. */
@@ -57,7 +64,7 @@ export async function fetchJobs(limit = 100): Promise<JobDetail[]> {
     publicClient,
     AGENT_JOB_MARKET_ADDRESS,
     JOB_POSTED_EVENT,
-    safeFrom(),
+    await safeFrom(),
     "latest",
     1_000n,
     MAX_LOG_PAGES

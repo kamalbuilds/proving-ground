@@ -10,7 +10,8 @@ This document tracks RPC indexer quirks and provides retry/retry-with-backoff pa
 
 **Root Cause**: The RPC indexer may lag 1-5 blocks behind the head before updating receipt availability.
 
-**Mitigation** (implemented in `web/components/utils.ts`):
+**Mitigation** (implemented as `waitForReceiptWithRetry` in `web/lib/rpcRetry.ts`
+and `agent/src/client.ts`):
 ```typescript
 async function waitForReceiptWithRetry(txHash: string, maxRetries = 10) {
   for (let i = 0; i < maxRetries; i++) {
@@ -30,14 +31,18 @@ async function waitForReceiptWithRetry(txHash: string, maxRetries = 10) {
 
 **Root Cause**: The RPC has connection limits on large log ranges; browser contexts are especially prone to timeouts.
 
-**Mitigation** (implemented in `web/components/utils.ts`):
+**Mitigation** (implemented as `getLogsWithRetry` in `web/lib/rpcRetry.ts` and
+`getBoundedLogs` in `agent/src/client.ts`; `DEPLOY_BLOCK` is sourced from
+`NEXT_PUBLIC_DEPLOY_BLOCK`, never hardcoded):
 ```typescript
-const DEPLOY_BLOCK = 12345678n; // Set after DecisionLog deployment
+const DEPLOY_BLOCK = BigInt(process.env.NEXT_PUBLIC_DEPLOY_BLOCK ?? "0"); // set to the real deploy block
 
 async function getLogsBounded(eventName: string, maxPages = 10) {
   const pageSize = 1000n;
   const toBlock = await publicClient.getBlockNumber();
-  const fromBlock = Math.max(DEPLOY_BLOCK, toBlock - pageSize * BigInt(maxPages));
+  const fromBlock = DEPLOY_BLOCK > toBlock - pageSize * BigInt(maxPages)
+    ? DEPLOY_BLOCK
+    : toBlock - pageSize * BigInt(maxPages);
 
   return publicClient.getLogs({
     address: DECISION_LOG_ADDRESS,

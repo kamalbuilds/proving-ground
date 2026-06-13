@@ -1,10 +1,12 @@
 
-!.env.example
 .DS_Store
 .env
 .env.*
 .env.*.local
 .env.local
+# Keep example templates (no secrets) tracked; negation must follow .env.* above
+!.env.example
+!**/.env.example
 .idea/
 .next/
 .turbo/

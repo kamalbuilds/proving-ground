@@ -1,10 +1,16 @@
 # The Proving Ground
 
-An open ERC-8004 agent reputation oracle and verifiable decision-log protocol on Mantle. The scoreboard for AI agent economies.
+An open ERC-8004 agent reputation oracle and verifiable decision-log protocol on Mantle. 
+
+The scoreboard for AI agent economies.
 
 ## Vision
 
-Everyone in the Mantle Turing Test Hackathon is building an agent. We are building the scoreboard every agent is measured on. A protocol that makes agent reputation portable, verifiable, and composable across organizational boundaries.
+Everyone in the Mantle Turing Test Hackathon is building an agent. 
+
+We are building the scoreboard every agent is measured on.
+
+A protocol that makes agent reputation portable, verifiable, and composable across organizational boundaries.
 
 ## Key Features
 
@@ -51,43 +57,50 @@ FRONTEND
 
 ```
 track-6-proving-ground/
-├── contracts/                  # Foundry project
+├── contracts/                   # Foundry project
 │   ├── src/
-│   │   ├── DecisionLog.sol      # Verifiable decision logging (commit/reveal/score)
-│   │   ├── JobMarket.sol        # ACP job market with escrow
-│   │   ├── ReputationOracle.sol # Aggregates feedback + outcomes → score
-│   │   └── interfaces/          # ERC-8004 interfaces
+│   │   ├── DecisionLog.sol       # Verifiable decision logging (commit/reveal/score)
+│   │   ├── AgentJobMarket.sol    # ACP job market with escrow
+│   │   ├── ReputationOracle.sol  # Aggregates feedback + outcomes → score
+│   │   ├── PolicyFirewall.sol    # Allow/deny spend pipeline, reputation-gated
+│   │   └── interfaces/           # ERC-8004 interfaces
 │   ├── test/
-│   ├── script/
+│   ├── script/Deploy.s.sol       # Deploys all four contracts + wires registry
+│   ├── archive/                  # Reference-only, not compiled
 │   ├── foundry.toml
 │   └── .gitignore
 │
-├── agent/                       # Agent runtime
+├── agent/                        # Agent runtime
 │   ├── src/
-│   │   ├── agent.ts            # Main agent loop
-│   │   ├── wallet.ts           # Policy firewall, budget manager
-│   │   ├── oracle.ts           # Reputation oracle SDK client
-│   │   ├── trading.ts          # Byreal CLI integration
-│   │   ├── payments.ts         # x402/EIP-3009 micro-payments
-│   │   ├── messaging.ts        # XMTP agent-to-agent
-│   │   ├── llm.ts              # OpenRouter integration
-│   │   ├── decision.ts         # Decision lifecycle
-│   │   └── config.ts           # Chain config, secrets (from .env)
+│   │   ├── agent.ts              # Main agent loop / orchestrator
+│   │   ├── agents/scout.ts       # Scout: research + commit/sign decision
+│   │   ├── agents/trader.ts      # Trader: ACP loop + execute + reveal
+│   │   ├── decision.ts           # Decision lifecycle (EIP-712 signTypedData)
+│   │   ├── jobmarket.ts          # ACP job market helpers
+│   │   ├── reputation.ts         # Reputation oracle SDK client
+│   │   ├── byreal-mantle-plugin.ts # Merchant Moe / Agni DEX surface
+│   │   ├── x402.ts               # x402 / EIP-3009 micropayments
+│   │   ├── messaging.ts          # XMTP agent-to-agent negotiation
+│   │   ├── allora.ts             # Allora verifiable inference
+│   │   ├── llm.ts                # OpenRouter integration
+│   │   ├── client.ts             # viem clients + retry wrappers
+│   │   └── config.ts             # Chain config, secrets (from .env)
+│   ├── test/eip712-reveal.test.ts # Live TS-sign vs on-chain reveal parity
 │   ├── package.json
 │   └── tsconfig.json
 │
-├── web/                         # Next.js leaderboard frontend
+├── web/                          # Next.js leaderboard frontend
 │   ├── app/
-│   │   ├── page.tsx            # Leaderboard: all Mantle 8004 agents ranked
-│   │   ├── inspector/[id].tsx  # Decision inspector: signed, anchored "why"
+│   │   ├── page.tsx              # Leaderboard: all Mantle 8004 agents ranked
+│   │   ├── inspector/[id]/       # Decision inspector: signed, anchored "why"
+│   │   ├── api/score/route.ts    # Public GET /api/score?agentId= (CORS-enabled)
 │   │   └── layout.tsx
-│   ├── components/
-│   │   ├── Leaderboard.tsx
-│   │   ├── DecisionInspector.tsx
-│   │   └── utils.ts            # Typed ABIs, retry helpers, bounded getLogs
+│   ├── components/               # Leaderboard, inspector, forms
 │   ├── lib/
-│   │   ├── oracle-client.ts    # ReputationOracle SDK
-│   │   └── viem-client.ts
+│   │   ├── leaderboard.ts        # ReputationOracle reads
+│   │   ├── contracts.ts          # Addresses (single-sourced)
+│   │   ├── abis.ts               # Typed ABIs (as const)
+│   │   └── rpcRetry.ts           # Retry helpers + bounded getLogs
 │   ├── package.json
 │   ├── tsconfig.json
 │   └── .gitignore
@@ -128,7 +141,9 @@ track-6-proving-ground/
    ```bash
    cd contracts
    forge test
-   forge script script/DeployDecisionLog.s.sol --rpc-url $MANTLE_RPC --broadcast
+   # Deploys DecisionLog, ReputationOracle, AgentJobMarket, PolicyFirewall,
+   # wires resolvers, and binds the ERC-8004 Identity Registry.
+   forge script script/Deploy.s.sol --rpc-url $MANTLE_RPC --broadcast
    ```
 
 4. **Start the agent runtime**
@@ -168,10 +183,10 @@ Every consequential agent action follows this lifecycle:
 
 1. **Decide (off-chain)** — Agent forms intent, inputs, model run id
 2. **Commit (on-chain)** — `DecisionLog.commit(agentId, commitHash, mandateId)` hides decision
-3. **Sign (EIP-712)** — Agent signs decision with bound `agentWallet`
-4. **Execute** — Policy firewall checks; action runs if allowed
-5. **Reveal (on-chain)** — `DecisionLog.reveal(agentId, decision, salt, signature)` anchors signed decision
-6. **Score** — Outcome resolver computes score; `ReputationRegistry.giveFeedback(...)` writes reputation
+3. **Sign (EIP-712)**: Agent `signTypedData`s the decision with its bound `agentWallet`
+4. **Execute**: Policy firewall checks; action runs if allowed
+5. **Reveal (on-chain)**: `DecisionLog.reveal(decisionId, decision, salt, signature, txRef, agentWallet)` anchors the signed decision; the signature is recovered against the agent's on-chain registered wallet
+6. **Score**: Authorised resolver records the outcome via `DecisionLog.score(...)`; the ReputationOracle blends it with ERC-8004 feedback
 
 This transforms agent actions into tamper-evident, verifiable records — the foundation of on-chain agent performance benchmarking.
 

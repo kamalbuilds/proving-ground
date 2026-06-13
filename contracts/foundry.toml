@@ -6,6 +6,7 @@ solc_version = "0.8.24"
 via_ir = true
 optimizer = true
 optimizer_runs = 200
+fs_permissions = [{ access = "read-write", path = "./addresses" }]
 
 remappings = [
     "forge-std/=lib/forge-std/src/",

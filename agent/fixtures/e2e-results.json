@@ -1,0 +1,132 @@
+{
+  "success": true,
+  "agentIdA": "168",
+  "agentIdB": "169",
+  "agentWalletA": "0x45f9d475BD467822F9f71119a1f4233169Ec5920",
+  "finalDecisionCount": "8",
+  "reputationScore": "895000000000000000",
+  "scoredDecisions": "5",
+  "compositeScore": "n/a (rep registry not deployed on Mantle Sepolia)",
+  "txs": [
+    {
+      "label": "ERC-8004 register(agentA Scout)",
+      "tx": "0xe7a569438d6c822d19dabe4b154681eb7ab24e8b5d92e28b96362c9c78ffa0b4",
+      "explorerUrl": "https://sepolia.mantlescan.xyz/tx/0xe7a569438d6c822d19dabe4b154681eb7ab24e8b5d92e28b96362c9c78ffa0b4"
+    },
+    {
+      "label": "ERC-8004 register(agentB Trader)",
+      "tx": "0x882444f2e08aa18fa8f5e0c0a05a288bdd1c710473c2ed885aa09ca5a18459d1",
+      "explorerUrl": "https://sepolia.mantlescan.xyz/tx/0x882444f2e08aa18fa8f5e0c0a05a288bdd1c710473c2ed885aa09ca5a18459d1"
+    },
+    {
+      "label": "commit(agentId=168, swap, cycle=1)",
+      "tx": "0xdbf468ab3264da31c1e897c6e79b5e1b2c6a6ca00f74c4d4521be1ed3a0005be",
+      "explorerUrl": "https://sepolia.mantlescan.xyz/tx/0xdbf468ab3264da31c1e897c6e79b5e1b2c6a6ca00f74c4d4521be1ed3a0005be"
+    },
+    {
+      "label": "reveal(decisionId=4, cycle=1)",
+      "tx": "0xabacadd14ddbb6592a49d4cb99f7133c5d8333fd79319962c0f228584d25a446",
+      "explorerUrl": "https://sepolia.mantlescan.xyz/tx/0xabacadd14ddbb6592a49d4cb99f7133c5d8333fd79319962c0f228584d25a446"
+    },
+    {
+      "label": "score(decisionId=4, value=800000000000000000, cycle=1)",
+      "tx": "0x72b4a0b73534f1db16284a0339a4502dc503c52bafbf4dc16c871407af88326d",
+      "explorerUrl": "https://sepolia.mantlescan.xyz/tx/0x72b4a0b73534f1db16284a0339a4502dc503c52bafbf4dc16c871407af88326d"
+    },
+    {
+      "label": "commit(agentId=168, research, cycle=2)",
+      "tx": "0x237835b7f8bdd6854df4d5a7c213219a1b356d957982f4d1b7badfe0b52fe141",
+      "explorerUrl": "https://sepolia.mantlescan.xyz/tx/0x237835b7f8bdd6854df4d5a7c213219a1b356d957982f4d1b7badfe0b52fe141"
+    },
+    {
+      "label": "reveal(decisionId=5, cycle=2)",
+      "tx": "0x7b7412e765db2dc4d66305a399f8ebe90b9f5950c9d5ee6c26e520438cd8318a",
+      "explorerUrl": "https://sepolia.mantlescan.xyz/tx/0x7b7412e765db2dc4d66305a399f8ebe90b9f5950c9d5ee6c26e520438cd8318a"
+    },
+    {
+      "label": "score(decisionId=5, value=600000000000000000, cycle=2)",
+      "tx": "0x5879c5edf09ae70d85bf9fe03b3b1113cc2a83dce0f8565c31156ddcfe34e304",
+      "explorerUrl": "https://sepolia.mantlescan.xyz/tx/0x5879c5edf09ae70d85bf9fe03b3b1113cc2a83dce0f8565c31156ddcfe34e304"
+    },
+    {
+      "label": "commit(agentId=168, allocate, cycle=3)",
+      "tx": "0xe5482cc47364c28bd3553fe888113c264b84c14ce998160a5cef98732993677d",
+      "explorerUrl": "https://sepolia.mantlescan.xyz/tx/0xe5482cc47364c28bd3553fe888113c264b84c14ce998160a5cef98732993677d"
+    },
+    {
+      "label": "reveal(decisionId=6, cycle=3)",
+      "tx": "0xbc26e9023fce5bc1d0f5ca4d960ea950862b129acbb1bec938af0c92d8063b43",
+      "explorerUrl": "https://sepolia.mantlescan.xyz/tx/0xbc26e9023fce5bc1d0f5ca4d960ea950862b129acbb1bec938af0c92d8063b43"
+    },
+    {
+      "label": "score(decisionId=6, value=950000000000000000, cycle=3)",
+      "tx": "0x0070286a243307bde6703c5ad95c8e43c8866bbd6dadf5e0e732bc762707427d",
+      "explorerUrl": "https://sepolia.mantlescan.xyz/tx/0x0070286a243307bde6703c5ad95c8e43c8866bbd6dadf5e0e732bc762707427d"
+    },
+    {
+      "label": "AgentJobMarket.postJob()",
+      "tx": "0x280e9ad2f34ee48442bea5883b6bd7ec766ecef30f497e1b285ae5414f84450a",
+      "explorerUrl": "https://sepolia.mantlescan.xyz/tx/0x280e9ad2f34ee48442bea5883b6bd7ec766ecef30f497e1b285ae5414f84450a"
+    },
+    {
+      "label": "AgentJobMarket.commitBid(jobId=2, agentB=169)",
+      "tx": "0xfff7f596147d19beccf956494532afa4414d68872fb763f285880b0ed78855e0",
+      "explorerUrl": "https://sepolia.mantlescan.xyz/tx/0xfff7f596147d19beccf956494532afa4414d68872fb763f285880b0ed78855e0"
+    },
+    {
+      "label": "AgentJobMarket.fund(jobId=2, 1000000000000000 wei)",
+      "tx": "0xaf5b8d70aa0abed9edc5e21e29117a011c33bb5097e642917bf829a6f9155458",
+      "explorerUrl": "https://sepolia.mantlescan.xyz/tx/0xaf5b8d70aa0abed9edc5e21e29117a011c33bb5097e642917bf829a6f9155458"
+    },
+    {
+      "label": "AgentJobMarket.deliver(jobId=2)",
+      "tx": "0xb5079a4d92d05d3a4e69548103c956cbe197436d5e481c6d071a0d987d34a45f",
+      "explorerUrl": "https://sepolia.mantlescan.xyz/tx/0xb5079a4d92d05d3a4e69548103c956cbe197436d5e481c6d071a0d987d34a45f"
+    },
+    {
+      "label": "AgentJobMarket.evaluate(jobId=2, decisionId=4)",
+      "tx": "0x43c90283a5b3cf739bc1667e91a28fba2f812a6f7cb8dd3180b2d06eecfa7994",
+      "explorerUrl": "https://sepolia.mantlescan.xyz/tx/0x43c90283a5b3cf739bc1667e91a28fba2f812a6f7cb8dd3180b2d06eecfa7994"
+    },
+    {
+      "label": "PolicyFirewall.setPolicy(168, maxTx=0.1MNT, budget=0.5MNT)",
+      "tx": "0x8e3c7cbc3c34c6853959a6a123816a8f8e18d8040be76899b2116cc3f9c3968a",
+      "explorerUrl": "https://sepolia.mantlescan.xyz/tx/0x8e3c7cbc3c34c6853959a6a123816a8f8e18d8040be76899b2116cc3f9c3968a"
+    },
+    {
+      "label": "PolicyFirewall.checkAction(168, JOB_MARKET, 0.05 MNT)",
+      "tx": "0xdc68836053619da8ac58e9013d9249a98393c08e45d3283701f9c2eda444c650",
+      "explorerUrl": "https://sepolia.mantlescan.xyz/tx/0xdc68836053619da8ac58e9013d9249a98393c08e45d3283701f9c2eda444c650"
+    },
+    {
+      "label": "commit(evaluate, cycle=4)",
+      "tx": "0xd1c7407a7d2e2e932a9c512be57840d002e2dfd0fb5f85714b663bb69310dc2c",
+      "explorerUrl": "https://sepolia.mantlescan.xyz/tx/0xd1c7407a7d2e2e932a9c512be57840d002e2dfd0fb5f85714b663bb69310dc2c"
+    },
+    {
+      "label": "reveal(decisionId=7, cycle=4)",
+      "tx": "0xf1d7ac8012ffeacee6b3882499616b45be791306fe75a051f7ca9b3b3ec63ce0",
+      "explorerUrl": "https://sepolia.mantlescan.xyz/tx/0xf1d7ac8012ffeacee6b3882499616b45be791306fe75a051f7ca9b3b3ec63ce0"
+    },
+    {
+      "label": "score(decisionId=7, cycle=4)",
+      "tx": "0xf16e235b0c774ba5919864b74d299f06afc24689569e0c8bd3a13fdfd944a60f",
+      "explorerUrl": "https://sepolia.mantlescan.xyz/tx/0xf16e235b0c774ba5919864b74d299f06afc24689569e0c8bd3a13fdfd944a60f"
+    },
+    {
+      "label": "commit(monitor, cycle=5)",
+      "tx": "0xa674e3272b1de653669e3936cb8dc9ca96c091814290a18757b1b481e295fc9a",
+      "explorerUrl": "https://sepolia.mantlescan.xyz/tx/0xa674e3272b1de653669e3936cb8dc9ca96c091814290a18757b1b481e295fc9a"
+    },
+    {
+      "label": "reveal(decisionId=8, cycle=5)",
+      "tx": "0x067cf03b02c0ba8a2115167d0600447d742e9894b599423f0d1a4d4ffad69026",
+      "explorerUrl": "https://sepolia.mantlescan.xyz/tx/0x067cf03b02c0ba8a2115167d0600447d742e9894b599423f0d1a4d4ffad69026"
+    },
+    {
+      "label": "score(decisionId=8, cycle=5)",
+      "tx": "0xb0cd18fb41e408b5bb062e6571c07c1ec4ca6e8a57fc1eb257b60127cf9344f7",
+      "explorerUrl": "https://sepolia.mantlescan.xyz/tx/0xb0cd18fb41e408b5bb062e6571c07c1ec4ca6e8a57fc1eb257b60127cf9344f7"
+    }
+  ]
+}

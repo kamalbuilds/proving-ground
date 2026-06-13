@@ -140,15 +140,18 @@ contract ReputationOracle {
             uint256 compositeScore
         )
     {
-        address[] memory noFilter = new address[](0);
-        (uint256 count, int256 summaryValue, ) = reputationRegistry.getSummary(
-            agentId,
-            noFilter,
-            bytes32(0),
-            bytes32(0)
-        );
-        rawFeedbackCount = count;
-        rawFeedbackValue = summaryValue;
+        // Only call reputationRegistry if it has code (see _erc8004Component guard)
+        if (address(reputationRegistry).code.length > 0) {
+            address[] memory noFilter = new address[](0);
+            try reputationRegistry.getSummary(agentId, noFilter, bytes32(0), bytes32(0))
+                returns (uint256 count, int256 summaryValue, uint8)
+            {
+                rawFeedbackCount = count;
+                rawFeedbackValue = summaryValue;
+            } catch {
+                // skip
+            }
+        }
 
         (meanDecisionScore, scoredDecisions) = _meanDecisionScore(agentId);
         compositeScore = this.getAgentScore(agentId);
@@ -161,6 +164,14 @@ contract ReputationOracle {
         view
         returns (uint256 component, bool hasData)
     {
+        // Guard: if the reputation registry has no code (e.g. on a fresh testnet before
+        // the ERC-8004 registry is deployed), skip silently so the oracle still works
+        // with decision-only data. Without this guard, try/catch does NOT protect against
+        // ABI decoding failures on empty-code calls (EVM returns empty bytes, Solidity
+        // decoding raises a panic revert that propagates through the try/catch).
+        if (address(reputationRegistry).code.length == 0) {
+            return (0, false);
+        }
         address[] memory noFilter = new address[](0);
         try reputationRegistry.getSummary(agentId, noFilter, bytes32(0), bytes32(0))
             returns (uint256 count, int256 summaryValue, uint8 /*decimals*/)

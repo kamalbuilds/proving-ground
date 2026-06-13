@@ -37,6 +37,11 @@ contract ReputationOracle {
     /// @dev Maximum absolute decision score expected from DecisionLog (±1e18).
     int256 public constant MAX_DECISION_SCORE = 1e18;
 
+    /// @dev Bound the decision-score scan to the most recent N decisions so
+    ///      getAgentScore stays gas-bounded even when called inside the
+    ///      state-mutating commitBid / checkAction paths (prevents gas DoS).
+    uint256 public constant MAX_DECISION_SCAN = 64;
+
     // ========== State ==========
 
     IERC8004Reputation public immutable reputationRegistry;
@@ -181,8 +186,10 @@ contract ReputationOracle {
     }
 
     /**
-     * @dev Compute the mean score across all scored decisions for agentId.
-     *      Returns (0, 0) if no scored decisions exist.
+     * @dev Compute the mean score across the most recent scored decisions for agentId.
+     *      Scans at most MAX_DECISION_SCAN of the newest decisions so this view stays
+     *      gas-bounded when invoked inside state-mutating calls (commitBid / checkAction).
+     *      Returns (0, 0) if no scored decisions exist in the scanned window.
      */
     function _meanDecisionScore(uint256 agentId)
         internal
@@ -190,8 +197,11 @@ contract ReputationOracle {
         returns (int256 mean, uint256 count)
     {
         uint256[] memory ids = decisionLog.getAgentDecisions(agentId);
+        uint256 len = ids.length;
+        // Start index for the most-recent window of up to MAX_DECISION_SCAN entries.
+        uint256 start = len > MAX_DECISION_SCAN ? len - MAX_DECISION_SCAN : 0;
         int256 total;
-        for (uint256 i = 0; i < ids.length; i++) {
+        for (uint256 i = start; i < len; i++) {
             (DecisionLog.DecisionMeta memory meta, int128 s) = decisionLog.getDecision(ids[i]);
             if (meta.scored) {
                 total += int256(s);
@@ -212,8 +222,8 @@ contract ReputationOracle {
         pure
         returns (uint256)
     {
-        if (value >= maxAbs)  return uint256(maxAbs * 2);    // == 1e18 * 2 / 2 = 1e18 after /2 below? no
-        if (value <= -maxAbs) return 0;
+        if (value >= maxAbs)  return 1e18;  // perfect score clamps to the [0,1e18] ceiling
+        if (value <= -maxAbs) return 0;     // worst score clamps to the floor
         // map [-maxAbs, +maxAbs] to [0, 2*maxAbs] then to [0, 1e18]
         uint256 shifted = uint256(value + maxAbs);            // [0, 2*maxAbs]
         return (shifted * 1e18) / uint256(maxAbs * 2);        // [0, 1e18]

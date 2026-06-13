@@ -210,7 +210,7 @@ export const AGENT_JOB_MARKET_ABI = [
       { name: "minScore", type: "uint256" },
     ],
     outputs: [{ name: "jobId", type: "uint256" }],
-    stateMutability: "payable",
+    stateMutability: "nonpayable",
   },
   {
     type: "function",
@@ -281,6 +281,7 @@ export const AGENT_JOB_MARKET_ABI = [
           { name: "minScore", type: "uint256" },
           { name: "termsHash", type: "bytes32" },
           { name: "escrowed", type: "uint256" },
+          { name: "fundedBlock", type: "uint256" },
           { name: "deliveryBlock", type: "uint256" },
           { name: "status", type: "uint8" },
         ],
@@ -532,7 +533,7 @@ export const REPUTATION_REGISTRY_ABI = [
     inputs: [
       { name: "schemaId", type: "string" },
       { name: "agentId", type: "uint256" },
-      { name: "value", type: "int128" },
+      { name: "value", type: "int256" },
       { name: "valueDecimals", type: "uint8" },
       { name: "tag1", type: "bytes32" },
       { name: "tag2", type: "bytes32" },

@@ -64,8 +64,9 @@ export function PostJobForm() {
       address: AGENT_JOB_MARKET_ADDRESS,
       abi: AGENT_JOB_MARKET_ABI,
       functionName: "postJob",
+      // postJob is non-payable: the budget is just declared here. Escrow is sent
+      // later via fund(). Sending value here would strand funds and double-charge.
       args: [posterIdBig, specURI.trim(), budgetWei, minScoreBig],
-      value: budgetWei, // escrow the full budget at post time
     });
   }
 

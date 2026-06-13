@@ -9,10 +9,19 @@
  * Until the deploy script runs, these read from NEXT_PUBLIC_* environment variables.
  */
 
-/** ERC-8004 canonical registry addresses (same CREATE2 derivation on every chain). */
+/**
+ * ERC-8004 Identity Registry on Mantle Sepolia.
+ *
+ * MUST match the agent runtime (agent/src/config.ts IDENTITY_REGISTRY) and
+ * addresses/5003.json. Verified via eth_getCode on Mantle Sepolia:
+ * 0x8004A818BFB912233c491871b3d84c89A494BD9e HAS deployed code, while the older
+ * mainnet vanity 0x8004A169...a432 has NO code on Mantle Sepolia (every ownerOf /
+ * getAgentWallet read against it reverts, leaving the leaderboard empty).
+ * Override via NEXT_PUBLIC_IDENTITY_REGISTRY once the project re-verifies the deploy.
+ */
 export const ERC8004_IDENTITY_REGISTRY =
   (process.env.NEXT_PUBLIC_IDENTITY_REGISTRY as `0x${string}`) ??
-  "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432";
+  "0x8004A818BFB912233c491871b3d84c89A494BD9e";
 
 export const ERC8004_REPUTATION_REGISTRY =
   (process.env.NEXT_PUBLIC_REPUTATION_REGISTRY as `0x${string}`) ??

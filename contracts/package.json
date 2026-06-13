@@ -1,0 +1,20 @@
+{
+  "name": "proving-ground-contracts",
+  "version": "0.0.1",
+  "description": "Smart contracts for The Proving Ground: ERC-8004, DecisionLog, JobMarket, ReputationOracle",
+  "private": true,
+  "scripts": {
+    "test": "forge test",
+    "build": "forge build",
+    "clean": "forge clean",
+    "deploy:sepolia": "forge script script/Deploy.s.sol --rpc-url https://rpc.sepolia.mantle.xyz --broadcast",
+    "deploy:sepolia:verify": "forge script script/Deploy.s.sol --rpc-url https://rpc.sepolia.mantle.xyz --broadcast --verify --verifier-url https://explorer.sepolia.mantle.xyz/api --verifier etherscan"
+  },
+  "keywords": [
+    "solidity",
+    "foundry",
+    "erc-8004",
+    "decision-log",
+    "reputation-oracle"
+  ]
+}

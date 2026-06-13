@@ -1,0 +1,38 @@
+
+!.env.example
+.DS_Store
+.env
+.env.*
+.env.*.local
+.env.local
+.idea/
+.next/
+.turbo/
+.vscode/
+*.log
+*.swo
+*.swp
+*.tsbuildinfo
+*~
+# Build outputs
+# Dependencies
+# Environment
+# Foundry / Hardhat
+# IDE
+# Misc
+artifacts/
+broadcast/
+build/
+cache/
+dist/
+forge-artifacts/
+forge-cache/
+lib/forge-std
+lib/openzeppelin*
+node_modules/
+out/
+package-lock.json
+pnpm-lock.yaml
+typechain-types/
+typechain/
+yarn.lock

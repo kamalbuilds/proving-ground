@@ -1,0 +1,27 @@
+{
+  "name": "proving-ground",
+  "version": "0.0.1",
+  "description": "The benchmark and reputation layer for AI agent economies on Mantle",
+  "private": true,
+  "workspaces": [
+    "contracts",
+    "agent",
+    "web"
+  ],
+  "scripts": {
+    "install:all": "npm install && cd contracts && npm install && cd ../agent && npm install && cd ../web && npm install && cd ..",
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "dev": "npm run dev --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present"
+  },
+  "keywords": [
+    "erc-8004",
+    "agent",
+    "reputation",
+    "oracle",
+    "mantle",
+    "blockchain"
+  ],
+  "license": "MIT"
+}

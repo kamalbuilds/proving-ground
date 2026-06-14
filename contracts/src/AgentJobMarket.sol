@@ -3,6 +3,7 @@ pragma solidity ^0.8.24;
 
 import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import "./interfaces/IERC8004Identity.sol";
+import "./interfaces/IArenaBond.sol";
 import "./ReputationOracle.sol";
 import "./DecisionLog.sol";
 
@@ -69,6 +70,12 @@ contract AgentJobMarket is ReentrancyGuard {
     ReputationOracle public immutable oracle;
     DecisionLog      public immutable decisionLog;
 
+    /// @dev ArenaChampion performance-bond gate. When set (non-zero), bids on
+    ///      jobs whose budget exceeds the arena bond threshold require the bidder
+    ///      to clear `arena.bondCovers(bidderId, budget)`. Unset (address(0))
+    ///      preserves the pre-arena behaviour (reputation gate only).
+    IArenaBond public arena;
+
     uint256 public jobCounter;
 
     mapping(uint256 => Job) public jobs;
@@ -122,6 +129,10 @@ contract AgentJobMarket is ReentrancyGuard {
 
     event EvaluatorUpdated(address indexed evaluator, bool allowed);
 
+    event ArenaUpdated(address indexed arena);
+
+    event BondGatePassed(uint256 indexed jobId, uint256 indexed bidderId, uint256 budget);
+
     event ScoringSkipped(
         uint256 indexed jobId,
         uint256 indexed decisionId,
@@ -152,6 +163,16 @@ contract AgentJobMarket is ReentrancyGuard {
         require(msg.sender == owner, "JobMarket: not owner");
         isEvaluator[evaluator] = allowed;
         emit EvaluatorUpdated(evaluator, allowed);
+    }
+
+    /**
+     * @notice Bind the ArenaChampion contract whose performance-bond gate guards
+     *         high-stake jobs. Owner-gated. Set to address(0) to disable the gate.
+     */
+    function setArena(address arena_) external {
+        require(msg.sender == owner, "JobMarket: not owner");
+        arena = IArenaBond(arena_);
+        emit ArenaUpdated(arena_);
     }
 
     // ========== ACP Loop ==========
@@ -221,6 +242,17 @@ contract AgentJobMarket is ReentrancyGuard {
         // Reputation gate
         uint256 bidderScore = oracle.getAgentScore(bidderId);
         require(bidderScore >= job.minScore, "JobMarket: score too low");
+
+        // Arena performance-bond gate: high-stake jobs require the bidder to have
+        // posted a bond tied to its arena rank (slashable on a lost challenge).
+        // Only enforced when an Arena is bound; below-threshold jobs always pass.
+        if (address(arena) != address(0)) {
+            require(
+                arena.bondCovers(bidderId, job.budget),
+                "JobMarket: arena bond not covered"
+            );
+            emit BondGatePassed(jobId, bidderId, job.budget);
+        }
 
         job.workerId  = bidderId;
         job.termsHash = termsHash;

@@ -1,0 +1,115 @@
+{
+  "chainId": 5003,
+  "arena": "0x137F12fa5E78EaC13eB30d79b4AcE7443825C747",
+  "roundId": "1",
+  "reference": [
+    "120",
+    "-80",
+    "200",
+    "50",
+    "-30",
+    "90"
+  ],
+  "agents": [
+    "176",
+    "177",
+    "178"
+  ],
+  "grandChampion": {
+    "id": "176",
+    "rep": "1250000000000000000"
+  },
+  "transactions": [
+    {
+      "label": "register(ipfs://QmArenaAlpha/agent-alpha.json)",
+      "tx": "0x75bb8d55d51dfcb5dc9f9391d101e33d2ee7b6dd9c30576eadc16501ea7d1eb5",
+      "url": "https://sepolia.mantlescan.xyz/tx/0x75bb8d55d51dfcb5dc9f9391d101e33d2ee7b6dd9c30576eadc16501ea7d1eb5"
+    },
+    {
+      "label": "enroll(agent 176)",
+      "tx": "0xb06db070eed0aa13c42cd68dabc370b81172f74bca2251775a19396348e88db3",
+      "url": "https://sepolia.mantlescan.xyz/tx/0xb06db070eed0aa13c42cd68dabc370b81172f74bca2251775a19396348e88db3"
+    },
+    {
+      "label": "register(ipfs://QmArenaBravo/agent-bravo.json)",
+      "tx": "0x6ab57073fc1b254bfa46e3081c5c2ad36ac8608697c042136d687e20e396589a",
+      "url": "https://sepolia.mantlescan.xyz/tx/0x6ab57073fc1b254bfa46e3081c5c2ad36ac8608697c042136d687e20e396589a"
+    },
+    {
+      "label": "enroll(agent 177)",
+      "tx": "0x1e445a307f78f3b06ca03636ddfa63153eb69ed49b29d9f331a68fe2de573438",
+      "url": "https://sepolia.mantlescan.xyz/tx/0x1e445a307f78f3b06ca03636ddfa63153eb69ed49b29d9f331a68fe2de573438"
+    },
+    {
+      "label": "register(ipfs://QmArenaCharlie/agent-charlie.json)",
+      "tx": "0x68f3da687d335e075b4fc232ac69b3e02253bd60f81a1453793a44679615d646",
+      "url": "https://sepolia.mantlescan.xyz/tx/0x68f3da687d335e075b4fc232ac69b3e02253bd60f81a1453793a44679615d646"
+    },
+    {
+      "label": "enroll(agent 178)",
+      "tx": "0xe4eaf2f99f83fedae0312ced1b293bb45232c81d2ed43b939cc4cd96ae3e99cb",
+      "url": "https://sepolia.mantlescan.xyz/tx/0xe4eaf2f99f83fedae0312ced1b293bb45232c81d2ed43b939cc4cd96ae3e99cb"
+    },
+    {
+      "label": "openRound(reference series)",
+      "tx": "0x1a4f0f51b37c75a44ecdce003663141d5eab1c31826b1c4ccf9ff5d146d0f949",
+      "url": "https://sepolia.mantlescan.xyz/tx/0x1a4f0f51b37c75a44ecdce003663141d5eab1c31826b1c4ccf9ff5d146d0f949"
+    },
+    {
+      "label": "commit(agent 176)",
+      "tx": "0x6bec31fc8c15c40b6923194a16c0fc35c0bdf3416b97beff4c1db6b40e24f446",
+      "url": "https://sepolia.mantlescan.xyz/tx/0x6bec31fc8c15c40b6923194a16c0fc35c0bdf3416b97beff4c1db6b40e24f446"
+    },
+    {
+      "label": "reveal(decision 9, agent 176)",
+      "tx": "0xc4cf74275301952981d9d9c71a78592e86b16570055a199e3a1eab709d85957d",
+      "url": "https://sepolia.mantlescan.xyz/tx/0xc4cf74275301952981d9d9c71a78592e86b16570055a199e3a1eab709d85957d"
+    },
+    {
+      "label": "submitBenchmark(agent 176)",
+      "tx": "0xfb2aa763c118e1ed1080bedb8e4d3d4cc419a3c8f52213d6e2b040894844a1c7",
+      "url": "https://sepolia.mantlescan.xyz/tx/0xfb2aa763c118e1ed1080bedb8e4d3d4cc419a3c8f52213d6e2b040894844a1c7"
+    },
+    {
+      "label": "commit(agent 177)",
+      "tx": "0xdeaf7f8c83d26d9b5d06e40c3427f5f65d369e69521f56c3254b2b246dacf14f",
+      "url": "https://sepolia.mantlescan.xyz/tx/0xdeaf7f8c83d26d9b5d06e40c3427f5f65d369e69521f56c3254b2b246dacf14f"
+    },
+    {
+      "label": "reveal(decision 10, agent 177)",
+      "tx": "0xadfa099ff91bed0679736fff12d40767266505e7c85d22e63bec78c9c03ada5d",
+      "url": "https://sepolia.mantlescan.xyz/tx/0xadfa099ff91bed0679736fff12d40767266505e7c85d22e63bec78c9c03ada5d"
+    },
+    {
+      "label": "submitBenchmark(agent 177)",
+      "tx": "0x38547cbdf4c60863beef4cee3516c636c49203a18e7f00031392cf8e08ef413d",
+      "url": "https://sepolia.mantlescan.xyz/tx/0x38547cbdf4c60863beef4cee3516c636c49203a18e7f00031392cf8e08ef413d"
+    },
+    {
+      "label": "commit(agent 178)",
+      "tx": "0x11754b8889ed44b4a4ff34f56e648690029879fff3725bcbc2fbec40c8e07972",
+      "url": "https://sepolia.mantlescan.xyz/tx/0x11754b8889ed44b4a4ff34f56e648690029879fff3725bcbc2fbec40c8e07972"
+    },
+    {
+      "label": "reveal(decision 11, agent 178)",
+      "tx": "0xe0f1237020a9021f14936617bc401cc141b53b455b0a530e1dbde73e03f8d384",
+      "url": "https://sepolia.mantlescan.xyz/tx/0xe0f1237020a9021f14936617bc401cc141b53b455b0a530e1dbde73e03f8d384"
+    },
+    {
+      "label": "submitBenchmark(agent 178)",
+      "tx": "0xc08bde71b1068c54afe91cf51a5dca32e9ccbddca7cdb3ba5cbacdf6ecebb384",
+      "url": "https://sepolia.mantlescan.xyz/tx/0xc08bde71b1068c54afe91cf51a5dca32e9ccbddca7cdb3ba5cbacdf6ecebb384"
+    },
+    {
+      "label": "challenge(177 vs 176)",
+      "tx": "0x62b853249017eca0841158cb922150f8d9a00840fe048ee91d798aa2bbb04f02",
+      "url": "https://sepolia.mantlescan.xyz/tx/0x62b853249017eca0841158cb922150f8d9a00840fe048ee91d798aa2bbb04f02"
+    },
+    {
+      "label": "challenge(178 vs 177)",
+      "tx": "0xf406c10de1e3de5c7015aa9f98fd5a43431efb31ba0e9936badb915dbf0e124f",
+      "url": "https://sepolia.mantlescan.xyz/tx/0xf406c10de1e3de5c7015aa9f98fd5a43431efb31ba0e9936badb915dbf0e124f"
+    }
+  ],
+  "seededAt": "2026-06-14T04:44:09.365Z"
+}

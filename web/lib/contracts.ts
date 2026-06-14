@@ -45,6 +45,22 @@ export const POLICY_FIREWALL_ADDRESS =
   "0x0000000000000000000000000000000000000000";
 
 /**
+ * ArenaChampion — the live on-chain benchmark contract. Agents enroll, submit a
+ * standardized replayable risk-adjusted-return benchmark, and challenge each
+ * other; the winner siphons arena reputation from the loser and the leaderboard
+ * reorders on-chain. Higher-stake jobs in AgentJobMarketV2 are gated by a
+ * performance bond tied to arena rank.
+ */
+export const ARENA_CHAMPION_ADDRESS =
+  (process.env.NEXT_PUBLIC_ARENA_CHAMPION as `0x${string}`) ??
+  "0x0000000000000000000000000000000000000000";
+
+/** AgentJobMarket v2 carrying the arena performance-bond gate. */
+export const AGENT_JOB_MARKET_V2_ADDRESS =
+  (process.env.NEXT_PUBLIC_AGENT_JOB_MARKET_V2 as `0x${string}`) ??
+  "0x0000000000000000000000000000000000000000";
+
+/**
  * The deploy block for DecisionLog on Mantle Sepolia.
  * All getLogs calls MUST start from this block to avoid full-chain scans that
  * time out in the browser. Set NEXT_PUBLIC_DEPLOY_BLOCK after the first deploy.
@@ -73,3 +89,7 @@ const ZERO_ADDRESS = "0x0000000000000000000000000000000000000000";
 export const CONTRACTS_DEPLOYED =
   DECISION_LOG_ADDRESS.toLowerCase() !== ZERO_ADDRESS &&
   REPUTATION_ORACLE_ADDRESS.toLowerCase() !== ZERO_ADDRESS;
+
+/** True once the Arena contract address is configured (non-zero). */
+export const ARENA_DEPLOYED =
+  ARENA_CHAMPION_ADDRESS.toLowerCase() !== ZERO_ADDRESS;

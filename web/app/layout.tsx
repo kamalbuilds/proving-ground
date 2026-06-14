@@ -16,6 +16,7 @@ export const metadata: Metadata = {
 
 const NAV_LINKS = [
   { href: "/", label: "Leaderboard" },
+  { href: "/broadcast", label: "Live" },
   { href: "/arena", label: "Arena" },
   { href: "/jobs", label: "Job Market" },
   { href: "/inspector", label: "Inspector" },

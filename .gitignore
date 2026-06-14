@@ -23,7 +23,8 @@
 # IDE
 # Misc
 artifacts/
-broadcast/
+# Foundry deploy artifacts only; scoped so it does not swallow the web /broadcast route.
+contracts/broadcast/
 build/
 cache/
 dist/

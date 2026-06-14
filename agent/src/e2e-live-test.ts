@@ -484,7 +484,7 @@ async function main() {
       actionType: actionTypes[cycle],
       payload: toHex(toBytes(`{"cycle":${cycle + 1},"action":"${actionTypes[cycle]}","ts":${Date.now()}}`)) as `0x${string}`,
       alloraInferenceId: `0x${randomBytes(32).toString("hex")}` as `0x${string}`,
-      modelRunId: `meta-llama/llama-3.3-70b:free-run-${Date.now()}-${cycle}`,
+      modelRunId: `openai/gpt-4o-mini-run-${Date.now()}-${cycle}`,
     };
 
     const commitHash = computeCommitHash(decision, salt);
@@ -784,7 +784,7 @@ async function main() {
       actionType: cycle === 3 ? "evaluate" : "monitor",
       payload: toHex(toBytes(`{"cycle":${cycle + 1},"seed":true,"ts":${Date.now()}}`)) as `0x${string}`,
       alloraInferenceId: `0x${randomBytes(32).toString("hex")}` as `0x${string}`,
-      modelRunId: `meta-llama/llama-3.3-70b:free-seed-${Date.now()}-${cycle}`,
+      modelRunId: `openai/gpt-4o-mini-seed-${Date.now()}-${cycle}`,
     };
 
     const commitHash = computeCommitHash(decision, salt);

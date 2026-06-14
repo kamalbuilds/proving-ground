@@ -48,26 +48,28 @@ export function ScoreQueryForm() {
 
   const inputStyle = {
     flex: 1,
-    padding: "8px 12px",
-    background: "#0a0f1a",
-    border: "1px solid #374151",
+    padding: "9px 13px",
+    background: "#0f1117",
+    border: "1px solid #243048",
     borderRadius: "6px",
-    color: "#e5e7eb",
+    color: "#f0f0f0",
     fontSize: "13px",
-    fontFamily: "monospace",
+    fontFamily: "'Space Mono', monospace",
     outline: "none",
+    transition: "border-color 0.15s",
   };
 
   return (
     <div
       style={{
-        background: "#111827",
-        border: "1px solid #1f2937",
+        background: "#131820",
+        border: "1px solid #1a2235",
         borderRadius: "12px",
         padding: "24px 28px",
+        fontFamily: "'Space Grotesk', -apple-system, sans-serif",
       }}
     >
-      <h3 style={{ margin: "0 0 16px 0", fontSize: "15px", fontWeight: "700", color: "#f9fafb" }}>
+      <h3 style={{ margin: "0 0 16px 0", fontSize: "15px", fontWeight: 600, color: "#f0f0f0" }}>
         Query Reputation Score
       </h3>
 
@@ -89,18 +91,19 @@ export function ScoreQueryForm() {
           disabled={loading}
           style={{
             padding: "8px 16px",
-            background: "linear-gradient(135deg, #6366f1, #4f46e5)",
+            background: loading ? "#1a2235" : "#f59e0b",
             border: "none",
             borderRadius: "6px",
-            color: "white",
+            color: loading ? "#4b5563" : "#0a0a14",
             fontSize: "13px",
-            fontWeight: "600",
+            fontWeight: 600,
             cursor: loading ? "wait" : "pointer",
-            opacity: loading ? 0.7 : 1,
             whiteSpace: "nowrap",
+            fontFamily: "'Space Grotesk', -apple-system, sans-serif",
+            transition: "background 0.15s, color 0.15s",
           }}
         >
-          {loading ? "Querying…" : "Get Score"}
+          {loading ? "Querying..." : "Get Score"}
         </button>
       </form>
 
@@ -108,7 +111,7 @@ export function ScoreQueryForm() {
         <div
           style={{
             padding: "10px 14px",
-            background: "#1c1010",
+            background: "rgba(239,68,68,0.08)",
             border: "1px solid #7f1d1d",
             borderRadius: "6px",
             color: "#fca5a5",
@@ -140,12 +143,20 @@ export function ScoreQueryForm() {
                   display: "flex",
                   justifyContent: "space-between",
                   fontSize: "12px",
-                  padding: "4px 0",
-                  borderBottom: "1px solid #1f2937",
+                  padding: "6px 0",
+                  borderBottom: "1px solid #1a2235",
                 }}
               >
                 <span style={{ color: "#6b7280" }}>{label}</span>
-                <span style={{ color: "#e5e7eb", fontFamily: "monospace" }}>{value}</span>
+                <span
+                  style={{
+                    color: "#f0f0f0",
+                    fontFamily: "'Space Mono', monospace",
+                    fontVariantNumeric: "tabular-nums",
+                  }}
+                >
+                  {value}
+                </span>
               </div>
             ))}
           </div>
@@ -157,14 +168,15 @@ export function ScoreQueryForm() {
               marginTop: "14px",
               padding: "6px 14px",
               background: "transparent",
-              border: "1px solid #374151",
+              border: "1px solid #243048",
               borderRadius: "6px",
               color: "#9ca3af",
               fontSize: "12px",
               textDecoration: "none",
+              fontFamily: "'Space Grotesk', -apple-system, sans-serif",
             }}
           >
-            View decision log →
+            View decision log
           </Link>
         </div>
       )}

@@ -50,7 +50,7 @@ export function PostJobForm() {
 
     const pct = parseFloat(minScorePct);
     if (isNaN(pct) || pct < 0 || pct > 100) {
-      setError("Minimum score must be 0–100.");
+      setError("Minimum score must be 0-100.");
       return;
     }
     minScoreBig = parseUnits(pct.toFixed(2), 16); // 100% = 1e18
@@ -72,15 +72,16 @@ export function PostJobForm() {
 
   const inputStyle = {
     width: "100%",
-    padding: "8px 12px",
-    background: "#0a0f1a",
-    border: "1px solid #374151",
+    padding: "9px 13px",
+    background: "#0f1117",
+    border: "1px solid #243048",
     borderRadius: "6px",
-    color: "#e5e7eb",
+    color: "#f0f0f0",
     fontSize: "13px",
-    fontFamily: "monospace",
+    fontFamily: "'Space Mono', monospace",
     outline: "none",
     boxSizing: "border-box" as const,
+    transition: "border-color 0.15s",
   };
 
   const labelStyle = {
@@ -88,26 +89,28 @@ export function PostJobForm() {
     fontSize: "11px",
     fontWeight: "600" as const,
     color: "#6b7280",
-    letterSpacing: "0.06em",
+    letterSpacing: "0.08em",
     textTransform: "uppercase" as const,
     marginBottom: "6px",
+    fontVariant: "small-caps" as const,
   };
 
   return (
     <div
       style={{
-        background: "#111827",
-        border: "1px solid #1f2937",
+        background: "#131820",
+        border: "1px solid #1a2235",
         borderRadius: "12px",
         padding: "24px 28px",
+        fontFamily: "'Space Grotesk', -apple-system, sans-serif",
       }}
     >
       <h3
         style={{
           margin: "0 0 20px 0",
           fontSize: "15px",
-          fontWeight: "700",
-          color: "#f9fafb",
+          fontWeight: 600,
+          color: "#f0f0f0",
         }}
       >
         Post a Job
@@ -117,10 +120,10 @@ export function PostJobForm() {
         <div
           style={{
             padding: "12px 16px",
-            background: "#1c1a10",
+            background: "#1a1200",
             border: "1px solid #78350f",
             borderRadius: "6px",
-            color: "#fcd34d",
+            color: "#f59e0b",
             fontSize: "12px",
             marginBottom: "16px",
           }}
@@ -133,10 +136,10 @@ export function PostJobForm() {
         <div
           style={{
             padding: "12px 16px",
-            background: "#0d1f17",
-            border: "1px solid #065f46",
+            background: "rgba(16,185,129,0.08)",
+            border: "1px solid #0f766e",
             borderRadius: "6px",
-            color: "#6ee7b7",
+            color: "#10b981",
             fontSize: "12px",
             marginBottom: "16px",
           }}
@@ -146,9 +149,9 @@ export function PostJobForm() {
             href={explorerTxUrl(txHash)}
             target="_blank"
             rel="noopener noreferrer"
-            style={{ color: "#34d399", fontFamily: "monospace" }}
+            style={{ color: "#10b981", fontFamily: "'Space Mono', monospace" }}
           >
-            View tx ↗
+            View tx
           </a>
         </div>
       )}
@@ -157,7 +160,7 @@ export function PostJobForm() {
         <div
           style={{
             padding: "10px 14px",
-            background: "#1c1010",
+            background: "rgba(239,68,68,0.08)",
             border: "1px solid #7f1d1d",
             borderRadius: "6px",
             color: "#fca5a5",
@@ -220,7 +223,7 @@ export function PostJobForm() {
               type="url"
               value={specURI}
               onChange={(e) => setSpecURI(e.target.value)}
-              placeholder="ipfs://Qm…"
+              placeholder="ipfs://Qm..."
               required
               style={inputStyle}
             />
@@ -232,21 +235,27 @@ export function PostJobForm() {
           disabled={!isConnected || isPending || isConfirming}
           style={{
             padding: "10px 24px",
-            background: isConnected ? "linear-gradient(135deg, #10b981, #059669)" : "#374151",
+            background:
+              !isConnected || isPending || isConfirming
+                ? "#1a2235"
+                : "#f59e0b",
             border: "none",
-            borderRadius: "8px",
-            color: isConnected ? "white" : "#6b7280",
+            borderRadius: "6px",
+            color:
+              !isConnected || isPending || isConfirming ? "#4b5563" : "#0a0a14",
             fontSize: "13px",
-            fontWeight: "600",
-            cursor: isConnected && !isPending && !isConfirming ? "pointer" : "not-allowed",
-            opacity: isPending || isConfirming ? 0.7 : 1,
+            fontWeight: 600,
+            cursor:
+              isConnected && !isPending && !isConfirming ? "pointer" : "not-allowed",
+            fontFamily: "'Space Grotesk', -apple-system, sans-serif",
+            transition: "background 0.15s, color 0.15s",
           }}
         >
           {isPending
-            ? "Confirm in wallet…"
+            ? "Confirm in wallet..."
             : isConfirming
-            ? "Confirming…"
-            : "Post Job →"}
+            ? "Confirming..."
+            : "Post Job"}
         </button>
       </form>
     </div>

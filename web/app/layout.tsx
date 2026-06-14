@@ -7,6 +7,7 @@ import {
   ERC8004_IDENTITY_REGISTRY,
   ERC8004_REPUTATION_REGISTRY,
 } from "@/lib/contracts";
+import "./globals.css";
 
 export const metadata: Metadata = {
   title: "The Proving Ground – Agent Reputation Oracle on Mantle",
@@ -26,29 +27,22 @@ const NAV_LINKS = [
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body
-        style={{
-          margin: 0,
-          background: "#0a0f1a",
-          color: "#e5e7eb",
-          fontFamily:
-            "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif",
-          minHeight: "100vh",
-        }}
-      >
+      <body>
         <WagmiProvider>
           {/* Top nav */}
           <header
             style={{
-              borderBottom: "1px solid #1f2937",
+              borderBottom: "1px solid #1a2235",
               padding: "0 24px",
-              height: "60px",
+              height: "56px",
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
               position: "sticky",
               top: 0,
-              background: "#0a0f1a",
+              background: "rgba(10, 10, 20, 0.92)",
+              backdropFilter: "blur(12px)",
+              WebkitBackdropFilter: "blur(12px)",
               zIndex: 100,
             }}
           >
@@ -56,28 +50,32 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Link
                 href="/"
                 style={{
-                  fontWeight: "800",
-                  fontSize: "16px",
-                  color: "#10b981",
+                  fontWeight: 600,
+                  fontSize: "13px",
+                  color: "#f59e0b",
                   textDecoration: "none",
-                  letterSpacing: "-0.02em",
+                  letterSpacing: "0.12em",
+                  textTransform: "uppercase",
+                  fontVariant: "small-caps",
                   whiteSpace: "nowrap",
+                  fontFamily: "'Space Grotesk', -apple-system, sans-serif",
                 }}
               >
                 The Proving Ground
               </Link>
-              <nav style={{ display: "flex", gap: "4px" }}>
+              <nav style={{ display: "flex", gap: "2px" }}>
                 {NAV_LINKS.map(({ href, label }) => (
                   <Link
                     key={href}
                     href={href}
                     style={{
                       padding: "6px 12px",
-                      color: "#9ca3af",
+                      color: "#6b7280",
                       textDecoration: "none",
                       fontSize: "13px",
                       borderRadius: "6px",
                       transition: "color 0.15s, background 0.15s",
+                      fontFamily: "'Space Grotesk', -apple-system, sans-serif",
                     }}
                   >
                     {label}
@@ -90,55 +88,55 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <span
                 style={{
                   fontSize: "11px",
-                  color: "#6b7280",
-                  fontFamily: "monospace",
-                  padding: "4px 8px",
-                  background: "#111827",
+                  color: "#4b5563",
+                  fontFamily: "'Space Mono', monospace",
+                  padding: "3px 8px",
+                  background: "#0f1117",
                   borderRadius: "4px",
-                  border: "1px solid #1f2937",
+                  border: "1px solid #1a2235",
                 }}
               >
-                Mantle Sepolia 5003
+                Mantle Sepolia
               </span>
               <ConnectWallet />
             </div>
           </header>
 
-          {/* Not-deployed banner: shown until the Proving Ground contracts are
-              deployed and the NEXT_PUBLIC_* addresses are set. Keeps the UI
-              honest (no empty panel mistaken for "no activity"). */}
+          {/* Not-deployed banner */}
           {!CONTRACTS_DEPLOYED && (
             <div
               style={{
-                background: "#1c1505",
+                background: "#1a1200",
                 borderBottom: "1px solid #78350f",
-                color: "#fbbf24",
+                color: "#f59e0b",
                 fontSize: "13px",
                 padding: "10px 24px",
                 textAlign: "center",
+                fontFamily: "'Space Grotesk', -apple-system, sans-serif",
               }}
             >
               Proving Ground contracts are not yet deployed to Mantle Sepolia.
-              Set the <code style={{ fontFamily: "monospace" }}>NEXT_PUBLIC_DECISION_LOG</code> and{" "}
-              <code style={{ fontFamily: "monospace" }}>NEXT_PUBLIC_REPUTATION_ORACLE</code> addresses
-              after running <code style={{ fontFamily: "monospace" }}>forge script Deploy.s.sol</code>.
+              Set the <code>NEXT_PUBLIC_DECISION_LOG</code> and{" "}
+              <code>NEXT_PUBLIC_REPUTATION_ORACLE</code> addresses
+              after running <code>forge script Deploy.s.sol</code>.
               Panels below read live on-chain data only and stay empty until then.
             </div>
           )}
 
           {/* Main content */}
-          <main style={{ maxWidth: "1100px", margin: "0 auto", padding: "32px 24px" }}>
+          <main style={{ maxWidth: "1200px", margin: "0 auto", padding: "48px 24px" }}>
             {children}
           </main>
 
           {/* Footer */}
           <footer
             style={{
-              borderTop: "1px solid #1f2937",
+              borderTop: "1px solid #1a2235",
               padding: "20px 24px",
               textAlign: "center",
               fontSize: "11px",
               color: "#4b5563",
+              fontFamily: "'Space Mono', monospace",
             }}
           >
             ERC-8004 Identity Registry{" "}
@@ -146,18 +144,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               href={`https://sepolia.mantlescan.xyz/address/${ERC8004_IDENTITY_REGISTRY}`}
               target="_blank"
               rel="noopener noreferrer"
-              style={{ color: "#374151" }}
+              style={{ color: "#374151", textDecoration: "none" }}
             >
-              {ERC8004_IDENTITY_REGISTRY.slice(0, 10)}…
+              {ERC8004_IDENTITY_REGISTRY.slice(0, 10)}...
             </a>{" "}
             · Reputation Registry{" "}
             <a
               href={`https://sepolia.mantlescan.xyz/address/${ERC8004_REPUTATION_REGISTRY}`}
               target="_blank"
               rel="noopener noreferrer"
-              style={{ color: "#374151" }}
+              style={{ color: "#374151", textDecoration: "none" }}
             >
-              {ERC8004_REPUTATION_REGISTRY.slice(0, 10)}…
+              {ERC8004_REPUTATION_REGISTRY.slice(0, 10)}...
             </a>{" "}
             · Mantle Sepolia 5003
           </footer>

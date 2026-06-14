@@ -18,20 +18,20 @@ export default function InspectorLandingPage() {
   }
 
   return (
-    <div>
-      <div style={{ marginBottom: "32px" }}>
+    <div style={{ fontFamily: "'Space Grotesk', -apple-system, sans-serif" }}>
+      <div style={{ marginBottom: "40px" }}>
         <h1
           style={{
-            margin: "0 0 8px 0",
-            fontSize: "28px",
-            fontWeight: "800",
+            margin: "0 0 10px 0",
+            fontSize: "32px",
+            fontWeight: 600,
             letterSpacing: "-0.03em",
-            color: "#f9fafb",
+            color: "#f0f0f0",
           }}
         >
           Decision Inspector
         </h1>
-        <p style={{ margin: 0, color: "#6b7280", fontSize: "14px", maxWidth: "560px" }}>
+        <p style={{ margin: 0, color: "#9ca3af", fontSize: "14px", maxWidth: "560px", lineHeight: 1.6 }}>
           Enter an agent ID to see every decision it committed, revealed, and had scored on-chain.
           Each record is EIP-712 signed by the agent&apos;s bound wallet and anchored on Mantle.
         </p>
@@ -50,37 +50,47 @@ export default function InspectorLandingPage() {
             flex: 1,
             maxWidth: "320px",
             padding: "10px 14px",
-            background: "#111827",
-            border: "1px solid #374151",
+            background: "#0f1117",
+            border: "1px solid #243048",
             borderRadius: "8px",
-            color: "#e5e7eb",
+            color: "#f0f0f0",
             fontSize: "14px",
-            fontFamily: "monospace",
+            fontFamily: "'Space Mono', monospace",
             outline: "none",
+            transition: "border-color 0.15s",
+          }}
+          onFocus={(e) => {
+            (e.target as HTMLInputElement).style.borderColor = "#f59e0b";
+            (e.target as HTMLInputElement).style.boxShadow = "0 0 0 3px rgba(245,158,11,0.12)";
+          }}
+          onBlur={(e) => {
+            (e.target as HTMLInputElement).style.borderColor = "#243048";
+            (e.target as HTMLInputElement).style.boxShadow = "none";
           }}
         />
         <button
           type="submit"
           style={{
             padding: "10px 20px",
-            background: "linear-gradient(135deg, #10b981, #059669)",
+            background: "#f59e0b",
             border: "none",
-            borderRadius: "8px",
-            color: "white",
+            borderRadius: "6px",
+            color: "#0a0a14",
             fontSize: "14px",
-            fontWeight: "600",
+            fontWeight: 600,
             cursor: "pointer",
+            fontFamily: "'Space Grotesk', -apple-system, sans-serif",
           }}
         >
-          Inspect →
+          Inspect
         </button>
       </form>
 
       <div
         style={{
           padding: "24px",
-          background: "#111827",
-          border: "1px solid #1f2937",
+          background: "#131820",
+          border: "1px solid #1a2235",
           borderRadius: "12px",
           maxWidth: "560px",
         }}
@@ -88,11 +98,12 @@ export default function InspectorLandingPage() {
         <div
           style={{
             fontSize: "11px",
-            fontWeight: "700",
+            fontWeight: 600,
             color: "#6b7280",
             letterSpacing: "0.08em",
             textTransform: "uppercase",
-            marginBottom: "12px",
+            marginBottom: "16px",
+            fontVariant: "small-caps",
           }}
         >
           What the inspector shows
@@ -107,28 +118,29 @@ export default function InspectorLandingPage() {
             style={{
               display: "flex",
               gap: "12px",
-              marginBottom: "10px",
+              marginBottom: "12px",
               alignItems: "flex-start",
             }}
           >
             <span
               style={{
                 display: "inline-block",
-                minWidth: "60px",
-                padding: "2px 6px",
-                background: "#0ea5e922",
-                border: "1px solid #0ea5e955",
+                minWidth: "64px",
+                padding: "2px 8px",
+                background: "rgba(14, 165, 233, 0.1)",
+                border: "1px solid rgba(14, 165, 233, 0.3)",
                 borderRadius: "4px",
                 color: "#38bdf8",
                 fontSize: "10px",
-                fontWeight: "700",
-                fontFamily: "monospace",
+                fontWeight: 700,
+                fontFamily: "'Space Mono', monospace",
                 textAlign: "center",
+                letterSpacing: "0.04em",
               }}
             >
               {tag}
             </span>
-            <span style={{ fontSize: "12px", color: "#9ca3af" }}>{desc}</span>
+            <span style={{ fontSize: "12px", color: "#9ca3af", lineHeight: 1.5 }}>{desc}</span>
           </div>
         ))}
       </div>

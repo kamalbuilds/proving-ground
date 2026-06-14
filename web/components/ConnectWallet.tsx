@@ -11,7 +11,17 @@ export function ConnectWallet() {
   if (isConnected && address) {
     return (
       <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-        <span style={{ fontFamily: "monospace", fontSize: "13px", color: "#6ee7b7" }}>
+        <span
+          style={{
+            fontFamily: "'Space Mono', monospace",
+            fontSize: "12px",
+            color: "#9ca3af",
+            background: "#131820",
+            border: "1px solid #1a2235",
+            borderRadius: "6px",
+            padding: "4px 10px",
+          }}
+        >
           {shortenHex(address)}
         </span>
         <button
@@ -19,11 +29,13 @@ export function ConnectWallet() {
           style={{
             padding: "6px 12px",
             background: "transparent",
-            border: "1px solid #4b5563",
+            border: "1px solid #243048",
             borderRadius: "6px",
             color: "#9ca3af",
             fontSize: "12px",
             cursor: "pointer",
+            fontFamily: "'Space Grotesk', -apple-system, sans-serif",
+            fontWeight: 500,
           }}
         >
           Disconnect
@@ -39,18 +51,20 @@ export function ConnectWallet() {
       onClick={() => injectedConnector && connect({ connector: injectedConnector })}
       disabled={isPending || !injectedConnector}
       style={{
-        padding: "8px 16px",
-        background: "linear-gradient(135deg, #10b981, #059669)",
+        padding: "7px 16px",
+        background: "#f59e0b",
         border: "none",
         borderRadius: "6px",
-        color: "white",
+        color: "#0a0a14",
         fontSize: "13px",
-        fontWeight: "600",
+        fontWeight: 600,
         cursor: isPending ? "wait" : "pointer",
         opacity: isPending ? 0.7 : 1,
+        fontFamily: "'Space Grotesk', -apple-system, sans-serif",
+        transition: "opacity 0.15s",
       }}
     >
-      {isPending ? "Connecting…" : "Connect Wallet"}
+      {isPending ? "Connecting..." : "Connect Wallet"}
     </button>
   );
 }

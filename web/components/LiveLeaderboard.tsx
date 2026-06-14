@@ -53,6 +53,96 @@ function fmtRisk(wad: string | null): string {
   return v >= 0 ? `+${v.toFixed(4)}` : v.toFixed(4);
 }
 
+function RankBox({ rank }: { rank: number }) {
+  if (rank === 1) {
+    return (
+      <div
+        style={{
+          width: "36px",
+          height: "36px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          borderRadius: "7px",
+          background: "#1a1200",
+          border: "1px solid rgba(245,158,11,0.25)",
+          fontFamily: "'Space Mono', monospace",
+          fontSize: "15px",
+          fontWeight: 700,
+          color: "#f59e0b",
+          flexShrink: 0,
+        }}
+      >
+        1
+      </div>
+    );
+  }
+  if (rank === 2) {
+    return (
+      <div
+        style={{
+          width: "36px",
+          height: "36px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          borderRadius: "7px",
+          background: "#0f1520",
+          border: "1px solid rgba(148,163,184,0.2)",
+          fontFamily: "'Space Mono', monospace",
+          fontSize: "15px",
+          fontWeight: 700,
+          color: "#94a3b8",
+          flexShrink: 0,
+        }}
+      >
+        2
+      </div>
+    );
+  }
+  if (rank === 3) {
+    return (
+      <div
+        style={{
+          width: "36px",
+          height: "36px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          borderRadius: "7px",
+          background: "#140f0a",
+          border: "1px solid rgba(184,115,51,0.25)",
+          fontFamily: "'Space Mono', monospace",
+          fontSize: "15px",
+          fontWeight: 700,
+          color: "#b87333",
+          flexShrink: 0,
+        }}
+      >
+        3
+      </div>
+    );
+  }
+  return (
+    <div
+      style={{
+        width: "36px",
+        height: "36px",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        fontFamily: "'Space Mono', monospace",
+        fontSize: "12px",
+        fontWeight: 400,
+        color: "#4b5563",
+        flexShrink: 0,
+      }}
+    >
+      #{rank}
+    </div>
+  );
+}
+
 export function LiveLeaderboard() {
   const [data, setData] = useState<ArenaData | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -134,7 +224,7 @@ export function LiveLeaderboard() {
     : 1;
 
   return (
-    <div style={{ fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" }}>
+    <div style={{ fontFamily: "'Space Grotesk', -apple-system, sans-serif" }}>
       {/* Live status bar */}
       <div
         style={{
@@ -156,7 +246,6 @@ export function LiveLeaderboard() {
               fontWeight: 700,
               letterSpacing: "0.08em",
               textTransform: "uppercase",
-              color: "#f87171",
             }}
           >
             <span
@@ -164,20 +253,21 @@ export function LiveLeaderboard() {
                 width: 9,
                 height: 9,
                 borderRadius: "50%",
-                background: "#ef4444",
-                boxShadow: "0 0 0 0 rgba(239,68,68,0.7)",
+                background: "#f59e0b",
+                boxShadow: "0 0 0 0 rgba(245,158,11,0.7)",
                 animation: "lbPulse 1.6s infinite",
+                flexShrink: 0,
               }}
             />
-            LIVE
+            <span style={{ color: "#ef4444" }}>LIVE</span>
           </span>
-          <span style={{ fontSize: 13, color: "#94a3b8" }}>
+          <span style={{ fontSize: 13, color: "#6b7280" }}>
             ArenaChampion · Mantle Sepolia · polling {POLL_MS / 1000}s
           </span>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
           {lastUpdated && (
-            <span style={{ fontSize: 12, color: "#64748b", fontFamily: "monospace" }}>
+            <span style={{ fontSize: 12, color: "#4b5563", fontFamily: "'Space Mono', monospace" }}>
               updated {new Date(lastUpdated).toLocaleTimeString()}
             </span>
           )}
@@ -186,12 +276,13 @@ export function LiveLeaderboard() {
             style={{
               fontSize: 12,
               fontWeight: 600,
-              color: paused ? "#fbbf24" : "#94a3b8",
+              color: paused ? "#f59e0b" : "#9ca3af",
               background: "transparent",
-              border: "1px solid #334155",
+              border: "1px solid #243048",
               borderRadius: 6,
               padding: "5px 11px",
               cursor: "pointer",
+              fontFamily: "'Space Grotesk', -apple-system, sans-serif",
             }}
           >
             {paused ? "Resume" : "Pause"}
@@ -202,7 +293,7 @@ export function LiveLeaderboard() {
       {err && (
         <div
           style={{
-            background: "#2a0f0f",
+            background: "#1c0a0a",
             border: "1px solid #7f1d1d",
             color: "#fca5a5",
             padding: "12px 16px",
@@ -218,9 +309,9 @@ export function LiveLeaderboard() {
       {data && !data.deployed && (
         <div
           style={{
-            background: "#1c1505",
+            background: "#1a1200",
             border: "1px solid #78350f",
-            color: "#fbbf24",
+            color: "#f59e0b",
             padding: "12px 16px",
             borderRadius: 8,
             fontSize: 13,
@@ -241,22 +332,21 @@ export function LiveLeaderboard() {
               marginBottom: 24,
             }}
           >
-            <Stat label="Grand Champion" value={champ ? `Agent ${champ}` : "—"} accent="#fbbf24" />
-            <Stat label="Round" value={`#${data.currentRoundId}`} accent="#34d399" />
+            <Stat label="Grand Champion" value={champ ? `A${champ}` : "—"} isChampion />
+            <Stat label="Round" value={`#${data.currentRoundId}`} />
             <Stat
               label="Challenges Resolved"
               value={data.challengeCount}
-              accent="#60a5fa"
               live
             />
-            <Stat label="Agents on Roster" value={String(data.rankings.length)} accent="#a78bfa" />
+            <Stat label="Agents on Roster" value={String(data.rankings.length)} />
           </div>
 
           {/* The live board */}
           <div
             style={{
-              background: "#0b1120",
-              border: "1px solid #1e293b",
+              background: "#0f1117",
+              border: "1px solid #1a2235",
               borderRadius: 14,
               padding: "10px 10px 14px",
             }}
@@ -264,14 +354,14 @@ export function LiveLeaderboard() {
             <div
               style={{
                 display: "grid",
-                gridTemplateColumns: "56px 1fr 200px 130px 120px",
+                gridTemplateColumns: "52px 1fr 200px 130px 120px",
                 gap: 8,
                 padding: "10px 16px",
                 fontSize: 11,
-                fontWeight: 700,
-                color: "#64748b",
+                fontWeight: 600,
+                color: "#6b7280",
                 textTransform: "uppercase",
-                letterSpacing: "0.05em",
+                letterSpacing: "0.08em",
               }}
             >
               <div>Rank</div>
@@ -301,58 +391,63 @@ export function LiveLeaderboard() {
                     }}
                     style={{
                       display: "grid",
-                      gridTemplateColumns: "56px 1fr 200px 130px 120px",
+                      gridTemplateColumns: "52px 1fr 200px 130px 120px",
                       gap: 8,
                       padding: "15px 16px",
                       alignItems: "center",
                       borderRadius: 10,
                       marginBottom: 4,
                       background: gained
-                        ? "rgba(16,185,129,0.14)"
+                        ? "rgba(16,185,129,0.08)"
                         : lost
-                        ? "rgba(239,68,68,0.13)"
+                        ? "rgba(239,68,68,0.08)"
                         : isChamp
-                        ? "rgba(251,191,36,0.07)"
+                        ? "#1a1200"
                         : "transparent",
                       border: `1px solid ${
-                        gained ? "#0f766e" : lost ? "#7f1d1d" : isChamp ? "#78491f" : "#131c2e"
+                        gained
+                          ? "#0f766e"
+                          : lost
+                          ? "#7f1d1d"
+                          : isChamp
+                          ? "rgba(245,158,11,0.25)"
+                          : "#131820"
                       }`,
                       transition: "background 500ms ease, border-color 500ms ease",
                       willChange: "transform",
                     }}
                   >
-                    <div
-                      style={{
-                        fontSize: r.rank <= 3 ? 22 : 16,
-                        fontWeight: 800,
-                        fontFamily: "monospace",
-                        color:
-                          r.rank === 1
-                            ? "#fbbf24"
-                            : r.rank === 2
-                            ? "#cbd5e1"
-                            : r.rank === 3
-                            ? "#d08a4f"
-                            : "#64748b",
-                      }}
-                    >
-                      {r.rank === 1 ? "🥇" : r.rank === 2 ? "🥈" : r.rank === 3 ? "🥉" : `#${r.rank}`}
-                    </div>
+                    <RankBox rank={r.rank} />
 
                     <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
-                      <span style={{ fontFamily: "monospace", fontSize: 15, fontWeight: 600, color: "#5eead4" }}>
-                        Agent {r.agentId}
+                      <span
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          background: "#1a2235",
+                          border: "1px solid #243048",
+                          borderRadius: "6px",
+                          padding: "2px 8px",
+                          fontFamily: "'Space Mono', monospace",
+                          fontSize: 13,
+                          fontWeight: 600,
+                          color: "#f0f0f0",
+                        }}
+                      >
+                        A{r.agentId}
                       </span>
                       {isChamp && (
                         <span
                           style={{
                             fontSize: 10,
                             fontWeight: 700,
-                            color: "#fbbf24",
-                            background: "#2a1f05",
-                            border: "1px solid #78491f",
+                            color: "#f59e0b",
+                            background: "#1a1200",
+                            border: "1px solid rgba(245,158,11,0.3)",
                             borderRadius: 999,
                             padding: "2px 8px",
+                            letterSpacing: "0.06em",
+                            textTransform: "uppercase",
                           }}
                         >
                           CHAMPION
@@ -363,19 +458,27 @@ export function LiveLeaderboard() {
                     {/* Reputation bar + live delta */}
                     <div>
                       <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
-                        <span style={{ fontFamily: "monospace", fontSize: 15, fontWeight: 700, color: "#f1f5f9" }}>
-                          {repNum.toFixed(4)}×
+                        <span
+                          style={{
+                            fontFamily: "'Space Mono', monospace",
+                            fontSize: 15,
+                            fontWeight: 700,
+                            color: "#f0f0f0",
+                            fontVariantNumeric: "tabular-nums",
+                          }}
+                        >
+                          {repNum.toFixed(4)}x
                         </span>
                         {delta !== undefined && (
                           <span
                             style={{
-                              fontFamily: "monospace",
+                              fontFamily: "'Space Mono', monospace",
                               fontSize: 12,
                               fontWeight: 700,
-                              color: gained ? "#34d399" : "#f87171",
+                              color: gained ? "#10b981" : "#ef4444",
                             }}
                           >
-                            {gained ? "▲ +" : "▼ "}
+                            {gained ? "+" : ""}
                             {(Number(delta) / 1e18).toFixed(4)}
                           </span>
                         )}
@@ -383,9 +486,9 @@ export function LiveLeaderboard() {
                       <div
                         style={{
                           marginTop: 6,
-                          height: 6,
+                          height: 5,
                           borderRadius: 3,
-                          background: "#0f1a2e",
+                          background: "#1a2235",
                           overflow: "hidden",
                         }}
                       >
@@ -395,8 +498,8 @@ export function LiveLeaderboard() {
                             height: "100%",
                             borderRadius: 3,
                             background: isChamp
-                              ? "linear-gradient(90deg,#f59e0b,#fbbf24)"
-                              : "linear-gradient(90deg,#0e7490,#22d3ee)",
+                              ? "linear-gradient(90deg, #d97706, #f59e0b)"
+                              : "linear-gradient(90deg, #243048, #4b5563)",
                             transition: "width 650ms cubic-bezier(0.22,1,0.36,1)",
                           }}
                         />
@@ -406,10 +509,16 @@ export function LiveLeaderboard() {
                     <div
                       style={{
                         textAlign: "right",
-                        fontFamily: "monospace",
+                        fontFamily: "'Space Mono', monospace",
                         fontSize: 14,
                         fontWeight: 600,
-                        color: r.riskAdjustedScore === null ? "#475569" : riskPos ? "#5eead4" : "#fca5a5",
+                        color:
+                          r.riskAdjustedScore === null
+                            ? "#4b5563"
+                            : riskPos
+                            ? "#10b981"
+                            : "#ef4444",
+                        fontVariantNumeric: "tabular-nums",
                       }}
                     >
                       {fmtRisk(r.riskAdjustedScore)}
@@ -418,10 +527,11 @@ export function LiveLeaderboard() {
                     <div
                       style={{
                         textAlign: "right",
-                        fontFamily: "monospace",
+                        fontFamily: "'Space Mono', monospace",
                         fontSize: 13,
                         fontWeight: 600,
-                        color: bondMnt > 0 ? "#a78bfa" : "#475569",
+                        color: bondMnt > 0 ? "#f59e0b" : "#4b5563",
+                        fontVariantNumeric: "tabular-nums",
                       }}
                     >
                       {bondMnt > 0 ? `${bondMnt.toFixed(3)} MNT` : "—"}
@@ -436,32 +546,50 @@ export function LiveLeaderboard() {
           <div
             style={{
               marginTop: 22,
-              background: "#0d1424",
-              border: "1px solid #1e293b",
+              background: "#0f1117",
+              border: "1px solid #1a2235",
               borderRadius: 12,
               padding: "16px 20px",
               fontSize: 13,
-              color: "#cbd5e1",
+              color: "#9ca3af",
               lineHeight: 1.7,
             }}
           >
-            <span style={{ color: "#a78bfa", fontWeight: 700 }}>Rank-gated job market · </span>
+            <span
+              style={{
+                fontSize: 11,
+                fontWeight: 600,
+                letterSpacing: "0.08em",
+                textTransform: "uppercase",
+                color: "#6b7280",
+              }}
+            >
+              Rank-gated job market
+            </span>
+            {" · "}
             Jobs above{" "}
-            <strong style={{ color: "#f1f5f9" }}>{mntFromWei(data.bondThreshold).toFixed(3)} MNT</strong>{" "}
-            require the worker to hold arena reputation ≥{" "}
-            <strong style={{ color: "#f1f5f9" }}>{repToNum(data.minArenaRepForBond).toFixed(2)}×</strong>{" "}
+            <strong style={{ color: "#f0f0f0" }}>{mntFromWei(data.bondThreshold).toFixed(3)} MNT</strong>{" "}
+            require the worker to hold arena reputation at or above{" "}
+            <strong style={{ color: "#f0f0f0" }}>{repToNum(data.minArenaRepForBond).toFixed(2)}x</strong>{" "}
             and a posted performance bond covering the budget. The bond is slashed
             10% to the winner on a lost challenge. Enforced on-chain via{" "}
-            <code style={{ fontFamily: "monospace", color: "#5eead4" }}>arena.bondCovers(agentId, budget)</code>.
+            <code style={{ fontFamily: "'Space Mono', monospace" }}>arena.bondCovers(agentId, budget)</code>.
           </div>
 
-          <div style={{ marginTop: 16, fontSize: 11, color: "#475569", fontFamily: "monospace" }}>
+          <div
+            style={{
+              marginTop: 16,
+              fontSize: 11,
+              color: "#4b5563",
+              fontFamily: "'Space Mono', monospace",
+            }}
+          >
             ArenaChampion{" "}
             <a
               href={`https://sepolia.mantlescan.xyz/address/${data.arenaAddress}`}
               target="_blank"
               rel="noopener noreferrer"
-              style={{ color: "#60a5fa", textDecoration: "none" }}
+              style={{ color: "#6b7280", textDecoration: "none" }}
             >
               {data.arenaAddress}
             </a>
@@ -471,9 +599,9 @@ export function LiveLeaderboard() {
 
       <style>{`
         @keyframes lbPulse {
-          0%   { box-shadow: 0 0 0 0 rgba(239,68,68,0.6); }
-          70%  { box-shadow: 0 0 0 8px rgba(239,68,68,0); }
-          100% { box-shadow: 0 0 0 0 rgba(239,68,68,0); }
+          0%   { box-shadow: 0 0 0 0 rgba(245,158,11,0.7); }
+          70%  { box-shadow: 0 0 0 8px rgba(245,158,11,0); }
+          100% { box-shadow: 0 0 0 0 rgba(245,158,11,0); }
         }
       `}</style>
     </div>
@@ -483,34 +611,35 @@ export function LiveLeaderboard() {
 function Stat({
   label,
   value,
-  accent,
+  isChampion,
   live,
 }: {
   label: string;
   value: string;
-  accent: string;
+  isChampion?: boolean;
   live?: boolean;
 }) {
   return (
     <div
       style={{
-        background: "#0b1120",
-        border: "1px solid #1e293b",
+        background: "#131820",
+        border: "1px solid #1a2235",
         borderRadius: 12,
         padding: "14px 16px",
       }}
     >
       <div
         style={{
-          fontSize: 11,
-          fontWeight: 700,
-          color: "#64748b",
+          fontSize: 10,
+          fontWeight: 600,
+          color: "#6b7280",
           textTransform: "uppercase",
-          letterSpacing: "0.05em",
+          letterSpacing: "0.08em",
           marginBottom: 7,
           display: "flex",
           alignItems: "center",
           gap: 6,
+          fontVariant: "small-caps",
         }}
       >
         {label}
@@ -520,13 +649,23 @@ function Stat({
               width: 6,
               height: 6,
               borderRadius: "50%",
-              background: "#22d3ee",
+              background: "#10b981",
               animation: "lbPulse 1.6s infinite",
+              flexShrink: 0,
             }}
           />
         )}
       </div>
-      <div style={{ fontSize: 20, fontWeight: 800, color: accent, letterSpacing: "-0.02em" }}>
+      <div
+        style={{
+          fontSize: 20,
+          fontWeight: 700,
+          color: isChampion ? "#f59e0b" : "#f0f0f0",
+          letterSpacing: "-0.02em",
+          fontFamily: "'Space Mono', monospace",
+          fontVariantNumeric: "tabular-nums",
+        }}
+      >
         {value}
       </div>
     </div>

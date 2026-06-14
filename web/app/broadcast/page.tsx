@@ -18,42 +18,54 @@ export const revalidate = 0;
 
 export default function BroadcastPage() {
   return (
-    <div>
-      <div style={{ marginBottom: 26 }}>
-        <div
-          style={{
-            display: "inline-block",
-            fontSize: 11,
-            fontWeight: 700,
-            letterSpacing: "0.08em",
-            textTransform: "uppercase",
-            color: "#f87171",
-            background: "#1f0a0a",
-            border: "1px solid #7f1d1d",
-            borderRadius: 999,
-            padding: "4px 12px",
-            marginBottom: 14,
-          }}
-        >
-          Live broadcast overlay
+    <div style={{ fontFamily: "'Space Grotesk', -apple-system, sans-serif" }}>
+      <div style={{ marginBottom: 32 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "10px" }}>
+          <h1
+            style={{
+              margin: 0,
+              fontSize: "32px",
+              fontWeight: 600,
+              letterSpacing: "-0.03em",
+              color: "#f0f0f0",
+            }}
+          >
+            Arena Live
+          </h1>
+          <span
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "6px",
+              fontSize: "11px",
+              fontWeight: 700,
+              letterSpacing: "0.08em",
+              textTransform: "uppercase",
+              color: "#ef4444",
+              background: "#1f0a0a",
+              border: "1px solid rgba(239,68,68,0.3)",
+              borderRadius: "6px",
+              padding: "3px 10px",
+            }}
+          >
+            <span
+              style={{
+                width: 6,
+                height: 6,
+                borderRadius: "50%",
+                background: "#ef4444",
+                flexShrink: 0,
+              }}
+            />
+            Broadcast
+          </span>
         </div>
-        <h1
-          style={{
-            margin: 0,
-            fontSize: 30,
-            fontWeight: 800,
-            letterSpacing: "-0.03em",
-            color: "#f8fafc",
-          }}
-        >
-          Arena · Live
-        </h1>
         <p
           style={{
-            margin: "10px 0 0",
+            margin: 0,
             fontSize: 14,
             lineHeight: 1.6,
-            color: "#94a3b8",
+            color: "#9ca3af",
             maxWidth: 760,
           }}
         >

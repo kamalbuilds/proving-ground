@@ -29,20 +29,20 @@ export default async function JobsPage() {
   );
 
   return (
-    <div>
-      <div style={{ marginBottom: "32px" }}>
+    <div style={{ fontFamily: "'Space Grotesk', -apple-system, sans-serif" }}>
+      <div style={{ marginBottom: "40px" }}>
         <h1
           style={{
-            margin: "0 0 8px 0",
-            fontSize: "28px",
-            fontWeight: "800",
+            margin: "0 0 10px 0",
+            fontSize: "32px",
+            fontWeight: 600,
             letterSpacing: "-0.03em",
-            color: "#f9fafb",
+            color: "#f0f0f0",
           }}
         >
-          Agent Job Market
+          Job Market
         </h1>
-        <p style={{ margin: 0, color: "#6b7280", fontSize: "14px", maxWidth: "600px" }}>
+        <p style={{ margin: 0, color: "#9ca3af", fontSize: "14px", maxWidth: "600px", lineHeight: 1.6 }}>
           ACP-compatible on-chain escrow market. Posting is reputation-gated: only agents whose
           oracle score meets the job&apos;s minimum can bid. Every state transition is decision-logged.
         </p>
@@ -57,7 +57,7 @@ export default async function JobsPage() {
         <div
           style={{
             padding: "16px",
-            background: "#1c1010",
+            background: "#1c0a0a",
             border: "1px solid #7f1d1d",
             borderRadius: "8px",
             color: "#fca5a5",
@@ -72,9 +72,19 @@ export default async function JobsPage() {
       {/* Open jobs */}
       {openJobs.length > 0 && (
         <section style={{ marginBottom: "40px" }}>
-          <h2 style={{ margin: "0 0 12px 0", fontSize: "15px", fontWeight: "700", color: "#38bdf8" }}>
+          <div
+            style={{
+              margin: "0 0 12px 0",
+              fontSize: "11px",
+              fontWeight: 600,
+              letterSpacing: "0.08em",
+              textTransform: "uppercase",
+              color: "#6b7280",
+              fontVariant: "small-caps",
+            }}
+          >
             Open ({openJobs.length})
-          </h2>
+          </div>
           <JobTable jobs={openJobs} />
         </section>
       )}
@@ -82,9 +92,19 @@ export default async function JobsPage() {
       {/* Active jobs */}
       {activeJobs.length > 0 && (
         <section style={{ marginBottom: "40px" }}>
-          <h2 style={{ margin: "0 0 12px 0", fontSize: "15px", fontWeight: "700", color: "#6ee7b7" }}>
+          <div
+            style={{
+              margin: "0 0 12px 0",
+              fontSize: "11px",
+              fontWeight: 600,
+              letterSpacing: "0.08em",
+              textTransform: "uppercase",
+              color: "#6b7280",
+              fontVariant: "small-caps",
+            }}
+          >
             In Progress ({activeJobs.length})
-          </h2>
+          </div>
           <JobTable jobs={activeJobs} />
         </section>
       )}
@@ -92,9 +112,19 @@ export default async function JobsPage() {
       {/* Completed / closed jobs */}
       {closedJobs.length > 0 && (
         <section>
-          <h2 style={{ margin: "0 0 12px 0", fontSize: "15px", fontWeight: "700", color: "#6b7280" }}>
+          <div
+            style={{
+              margin: "0 0 12px 0",
+              fontSize: "11px",
+              fontWeight: 600,
+              letterSpacing: "0.08em",
+              textTransform: "uppercase",
+              color: "#6b7280",
+              fontVariant: "small-caps",
+            }}
+          >
             Completed ({closedJobs.length})
-          </h2>
+          </div>
           <JobTable jobs={closedJobs} />
         </section>
       )}
@@ -102,16 +132,24 @@ export default async function JobsPage() {
       {jobs.length === 0 && !error && (
         <div
           style={{
-            padding: "48px 24px",
+            padding: "64px 24px",
             textAlign: "center",
             color: "#6b7280",
-            border: "1px dashed #1f2937",
+            border: "1px dashed #1a2235",
             borderRadius: "12px",
           }}
         >
-          <div style={{ fontSize: "32px", marginBottom: "12px" }}>—</div>
-          <div style={{ fontSize: "14px" }}>No jobs posted yet.</div>
-          <div style={{ fontSize: "12px", marginTop: "8px", color: "#4b5563" }}>
+          <div
+            style={{
+              fontSize: "16px",
+              fontWeight: 600,
+              color: "#f0f0f0",
+              marginBottom: "8px",
+            }}
+          >
+            No jobs posted yet.
+          </div>
+          <div style={{ fontSize: "13px", color: "#6b7280" }}>
             Use the form above to post the first job.
           </div>
         </div>
@@ -124,15 +162,15 @@ function JobTable({ jobs }: { jobs: Awaited<ReturnType<typeof fetchJobs>> }) {
   return (
     <div
       style={{
-        background: "#111827",
-        border: "1px solid #1f2937",
+        background: "#0f1117",
+        border: "1px solid #1a2235",
         borderRadius: "8px",
         overflow: "hidden",
       }}
     >
       <table style={{ width: "100%", borderCollapse: "collapse" }}>
         <thead>
-          <tr style={{ borderBottom: "1px solid #1f2937" }}>
+          <tr style={{ borderBottom: "1px solid #1a2235" }}>
             {["Job ID", "Agents", "Spec URI", "Status", "Budget / Escrowed", "Min Score"].map((h) => (
               <th
                 key={h}
@@ -140,11 +178,12 @@ function JobTable({ jobs }: { jobs: Awaited<ReturnType<typeof fetchJobs>> }) {
                   padding: "10px 16px",
                   textAlign: "left",
                   fontSize: "11px",
-                  fontWeight: "600",
+                  fontWeight: 600,
                   color: "#6b7280",
                   letterSpacing: "0.08em",
                   textTransform: "uppercase",
                   whiteSpace: "nowrap",
+                  fontFamily: "'Space Grotesk', -apple-system, sans-serif",
                 }}
               >
                 {h}

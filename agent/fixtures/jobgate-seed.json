@@ -1,0 +1,48 @@
+{
+  "chainId": 5003,
+  "jobMarket": "0xaD0cB68479e150AFdBf7e17C558263325BbB74Da",
+  "arena": "0x137F12fa5E78EaC13eB30d79b4AcE7443825C747",
+  "jobId": "3",
+  "worker": "176",
+  "poster": "177",
+  "budget": "150000000000000000",
+  "bondThreshold": "50000000000000000",
+  "minArenaRepForBond": "1000000000000000000",
+  "workerArenaRep": "1250000000000000000",
+  "gateBlockedWithoutBond": true,
+  "gateOpenedWithBond": true,
+  "finalStatus": 4,
+  "transactions": [
+    {
+      "label": "postJob(poster 177, budget 150000000000000000)",
+      "tx": "0xc3c3c16fbc80b0a21a5c36a30d4060fb4f6df7cf0aece234f1b38b5f09483cba",
+      "url": "https://sepolia.mantlescan.xyz/tx/0xc3c3c16fbc80b0a21a5c36a30d4060fb4f6df7cf0aece234f1b38b5f09483cba"
+    },
+    {
+      "label": "postBond(agent 176, +50000000000000000 wei -> 150000000000000000 total)",
+      "tx": "0xbe8ce445e87ec2e9e45c23cce2f721ebc3b6f16a140a04cbae8bda6c599c63c8",
+      "url": "https://sepolia.mantlescan.xyz/tx/0xbe8ce445e87ec2e9e45c23cce2f721ebc3b6f16a140a04cbae8bda6c599c63c8"
+    },
+    {
+      "label": "commitBid(job 3, worker 176) [BondGatePassed]",
+      "tx": "0x63fc21973b2504790682847dd92fab23f8773b2347f2d01f7e1fbc5295db8127",
+      "url": "https://sepolia.mantlescan.xyz/tx/0x63fc21973b2504790682847dd92fab23f8773b2347f2d01f7e1fbc5295db8127"
+    },
+    {
+      "label": "fund(job 3, 150000000000000000 wei escrow)",
+      "tx": "0xe44d12602104a63ea7c287747003d35462a0901fd971379ba1fedbd3ae4a4177",
+      "url": "https://sepolia.mantlescan.xyz/tx/0xe44d12602104a63ea7c287747003d35462a0901fd971379ba1fedbd3ae4a4177"
+    },
+    {
+      "label": "deliver(job 3)",
+      "tx": "0xd7004005e613ca9282f776647d9cd63b9b87206d87e4ebbbb0660643e605ba3c",
+      "url": "https://sepolia.mantlescan.xyz/tx/0xd7004005e613ca9282f776647d9cd63b9b87206d87e4ebbbb0660643e605ba3c"
+    },
+    {
+      "label": "evaluate(job 3) [escrow released to worker]",
+      "tx": "0x5997320f5e3337681e29cefd8603dbebac125a71ee294a9881a7afd0d8bd5bcd",
+      "url": "https://sepolia.mantlescan.xyz/tx/0x5997320f5e3337681e29cefd8603dbebac125a71ee294a9881a7afd0d8bd5bcd"
+    }
+  ],
+  "seededAt": "2026-06-14T08:37:17.858Z"
+}

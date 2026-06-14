@@ -12,7 +12,9 @@
     "build": "tsc",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx/esm --test test/**/*.test.ts",
-    "index": "node --import tsx/esm src/indexer.ts"
+    "index": "node --import tsx/esm src/indexer.ts",
+    "seed:arena": "node --import tsx/esm src/seed-arena.ts",
+    "seed:jobgate": "node --import tsx/esm src/seed-jobgate.ts"
   },
   "dependencies": {
     "@xmtp/xmtp-js": "^13.0.4",

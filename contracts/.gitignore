@@ -1,8 +1,8 @@
-cache/
-out/
-artifacts/
-typechain-types/
-node_modules/
-.env
-.env.local
-broadcast/
+lib
+archive
+cache
+broadcast
+node_modules
+out
+script
+scripts

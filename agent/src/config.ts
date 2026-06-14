@@ -67,7 +67,7 @@ export const AGENT_B_PRIVATE_KEY = (optionalEnv("AGENT_B_PRIVATE_KEY") || undefi
 
 export const OPENROUTER_API_KEY = requireEnv("OPENROUTER_API_KEY");
 export const OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1";
-export const DEFAULT_MODEL = process.env.OPENROUTER_MODEL ?? "anthropic/claude-3-5-haiku";
+export const DEFAULT_MODEL = process.env.OPENROUTER_MODEL ?? "meta-llama/llama-3.3-70b-instruct:free";
 
 // ─── ERC-8004 registries ─────────────────────────────────────────────────────
 
